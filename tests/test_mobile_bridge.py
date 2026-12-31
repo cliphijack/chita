@@ -856,9 +856,14 @@ class JarvisMicCentralBridgeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         raw_env = os.environ.get("JARVIS_MIC_PATH", "").strip()
-        jarvis_path = Path(raw_env) if raw_env else (CHITA_DIR.parent / "jarvis_mic" / "jarvis_mic.py")
-        if not jarvis_path.is_file():
-            raise unittest.SkipTest("companion jarvis_mic.py not present")
+        candidates = [
+            Path(raw_env) if raw_env else None,
+            CHITA_DIR / "desktop" / "jarvis_mic.py",
+            CHITA_DIR.parent / "jarvis_mic" / "jarvis_mic.py",
+        ]
+        jarvis_path = next((p for p in candidates if p is not None and p.is_file()), None)
+        if jarvis_path is None:
+            raise unittest.SkipTest("desktop/jarvis_mic.py not present")
         spec = importlib.util.spec_from_file_location("jarvis_mic_test_mod", jarvis_path)
         assert spec is not None and spec.loader is not None
         mod = importlib.util.module_from_spec(spec)

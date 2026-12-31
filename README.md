@@ -4,15 +4,31 @@ Fast, private Korean voice assistant for driving & hands-free workflows: speak t
 
 > **Status:** Early public release preparation (`local` PC bridge + Android source ready; prebuilt release-signed APK and macOS / Windows desktop installers are TBD).
 
+## Repository Structure
+
+```
+chita/
+├── mobile_bridge.py          # Self-hosted PC voice bridge (:8798, Tailscale/localhost)
+├── smart_turn.py             # smart-turn-v3.2 CPU turn-completion detector
+├── send_chita_cmd.py         # Remote control CLI for Android client commands
+├── shared/                   # Glossary templates & local SSOT state (personal files gitignored)
+├── android/                  # Kotlin Android overlay client (BT headset mic + TTS + barge-in)
+├── desktop/                  # Windows desktop voice badge client (jarvis_mic + WebView2 widget)
+├── site_draft/               # Local web setup/landing draft
+└── tests/                    # Python bridge + desktop integration tests
+```
+
 ## Architecture
 
 1. **Android Overlay App (`android/`)**
    - Floating Chita badge overlay with Bluetooth headset mic routing (`AudioManager` / SCO), Bluetooth-only TTS with automatic barge-in, adaptive silence endpointing, and safe drag/fold bounds.
    - Connects **directly over your Tailscale network** (`100.64.0.0/10`) to your own PC bridge — **no third-party relay server**, **no API keys bundled in the APK**.
-2. **PC Mobile Bridge (`mobile_bridge.py`, port `8798`)**
+2. **Desktop Voice Badge Client (`desktop/`)**
+   - Windows always-on floating voice badge (`desktop/jarvis_mic.py` + `desktop/mascots/cheetah_widget.html`) with ElevenLabs `scribe_v2` STT (+ local Whisper fallback), speaker echo suppression, and optional Tailscale central bridge forwarding (`:8798/voice`).
+   - Also includes `desktop/send_jarvis_feedback.py` for glossary/example/reply updates.
+3. **PC Mobile Bridge (`mobile_bridge.py`, port `8798`)**
    - Accepts audio only from Tailscale (`100.64.0.0/10`) and loopback (`127.0.0.1` / `::1`).
    - Runs optional `ffmpeg` noise filtering, `smart-turn-v3.2` incomplete-turn holding & merging, daily + 7-day weekly weighted self-calibration (`VoiceAutoCalibrator`), ElevenLabs `scribe_v2` STT (with your own key), and local Ollama LLM cleanup/routing.
-   - Companion desktop Windows mic client: `jarvis_mic` (`CENTRAL_BRIDGE_URL` supported over Tailscale).
    - Optional always-on Android phone server setup link: [DroidPod](https://github.com/HyunSeob/droidpod).
    - Creator YouTube channel: [@ssocool](https://www.youtube.com/@ssocool).
 
@@ -39,6 +55,12 @@ Fast, private Korean voice assistant for driving & hands-free workflows: speak t
 4. **Configure Android App (`android/`):**
    - Optional build-time default URL: add `CHITA_DEFAULT_BRIDGE_URL=http://<YOUR-PC-TAILSCALE-IP>:8798` in gitignored `android/local.properties`.
    - Or leave blank and enter your PC's `http://<YOUR-PC-TAILSCALE-IP>:8798` directly in the app settings screen after launch.
+5. **Run Desktop Badge Client (Optional, `desktop/`):**
+   ```powershell
+   copy desktop\.env.example desktop\.env
+   copy desktop\glossary.example.json desktop\glossary.json
+   python desktop\jarvis_mic.py --check
+   ```
 
 ## Security Model
 - Zero API keys or private Tailscale IPs are stored in the repository or compiled into default Android builds.

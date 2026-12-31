@@ -2,19 +2,28 @@
 .env
 local_config.json
 android/local.properties
+desktop/.env
+desktop/local_config.json
 
 # Personal glossary, learned examples & calibration history
 shared/glossary.json
 shared/router_examples.jsonl
 shared/router_tags.txt
 shared/voice_profile.json
+desktop/glossary.json
+desktop/router_examples.jsonl
+desktop/router_tags.txt
 
 # Logs & built artifacts
 logs/
+desktop/logs/
 dist/
+desktop/dist/
+desktop/build/
 *.apk
 *.keystore
 *.jks
+*.spec
 
 # Python & Gradle caches
 __pycache__/

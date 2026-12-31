@@ -990,7 +990,7 @@ def append_daily_log(logs_dir: Path, now_dt: datetime, text: str) -> None:
 
 
 class SantaSender:
-    """orca bot chats + orca agent send로 로컬 메인컴 bot:산타 Home 채팅에 전송한다."""
+    """orca bot chats + orca agent send로 로컬 Orca bot Home 채팅에 전송한다."""
 
     def __init__(
         self,
@@ -1265,7 +1265,7 @@ def render_install_page(apk_path: Path) -> str:
   <main class="card">
     <span class="badge">Tailscale 보안 전용 · API 키 내장 없음</span>
     <h1>Chita (치타 속기사)</h1>
-    <p class="sub">갤럭시 폴드5 위에 투명 배경 치타 오버레이를 띄우고, 말한 내용을 메인컴 브릿지(Scribe v2 → 3090 my-ai → 산타)로 바로 전달합니다.</p>
+    <p class="sub">Android 화면 위에 투명 배경 치타 오버레이를 띄우고, 말한 내용을 PC 브릿지(Scribe v2 → Ollama my-ai → Orca)로 바로 전달합니다.</p>
     <div class="meta">{meta}</div>
     {btn_html}
     <ol class="steps">

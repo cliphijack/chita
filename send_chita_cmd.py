@@ -1,4 +1,4 @@
-"""산타 -> 메인컴:8798/feedback -> 폴드5 Chita 원격 커맨드 전송 헬퍼."""
+"""PC 브릿지(:8798/feedback) -> Android Chita 원격 커맨드 전송 헬퍼."""
 
 from __future__ import annotations
 
