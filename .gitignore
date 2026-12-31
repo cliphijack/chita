@@ -1,0 +1,31 @@
+# Local secrets & personal runtime config
+.env
+local_config.json
+android/local.properties
+
+# Personal glossary, learned examples & calibration history
+shared/glossary.json
+shared/router_examples.jsonl
+shared/router_tags.txt
+shared/voice_profile.json
+
+# Logs & built artifacts
+logs/
+dist/
+*.apk
+*.keystore
+*.jks
+
+# Python & Gradle caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+android/.gradle/
+android/build/
+android/app/build/
+
+# IDE / Agent scratch metadata
+.remember/
+.idea/
+*.iml

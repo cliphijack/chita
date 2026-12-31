@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>치타 무료 세팅 — 쏘쿨 ssocool.app</title>
+<meta name="description" content="말만 하면 움직이는 내 폰 AI 비서, 치타 무료 세팅 가이드. Tailscale + 본인 API 키(BYOK)로 구독료 없이 시작하세요.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="쏘쿨">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#111111">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{var t=localStorage.getItem('ssocool_mood');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>
+:root {
+  --paper:#faf8f4; --ink:#111; --accent:#e3512e; --dim:#8a857c;
+  --card:#fff; --shadow-c:rgba(17,17,17,.14);
+  --radius:14px; --bw:2px; --off:5px;
+  --s1:8px; --s2:16px; --s3:24px; --s4:40px;
+}
+[data-theme="dawn"] {
+  color-scheme: dark;
+  --paper:#161513; --ink:#f2efe9; --accent:#ff6b4a; --dim:#9a948a;
+  --card:#211f1c; --shadow-c:rgba(0,0,0,.5);
+}
+[data-theme="vivid"] {
+  --paper:#fffdf4; --card:#fff;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+  background:var(--paper); color:var(--ink);
+  font-family:'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  letter-spacing:-0.2px; word-break:keep-all; overflow-wrap:break-word;
+  line-height:1.7; min-height:100dvh; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  transition: background .25s, color .25s;
+}
+a { color:inherit; }
+
+/* Sticky compact header */
+.topbar {
+  position:sticky; top:0; z-index:40;
+  background:color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter:blur(8px);
+  border-bottom:var(--bw) solid var(--ink);
+}
+.topbar-inner {
+  max-width:520px; margin:0 auto; padding:10px 20px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.back-link {
+  font-size:14px; font-weight:700; text-decoration:none;
+  display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
+}
+.back-link:hover { color:var(--accent); }
+.mood-bar { display:flex; align-items:center; gap:4px; flex-shrink:0; }
+
+main { max-width:520px; margin:0 auto; padding:24px 20px 80px; }
+
+.btn {
+  display:block; width:100%; padding:15px 16px; border:2px solid var(--ink);
+  background:var(--ink); color:var(--paper);
+  font-size:16px; font-weight:700; text-align:center; text-decoration:none;
+  border-radius:12px; cursor:pointer; font-family:inherit;
+  line-height:1.35; box-shadow:4px 4px 0 0 var(--shadow-c);
+  transition:transform .12s, box-shadow .12s;
+}
+.btn:active { transform:translate(3px,3px); box-shadow:1px 1px 0 0 var(--shadow-c); }
+.btn.ghost { background:var(--card); color:var(--ink); }
+.btn.accent-fill { background:var(--accent); color:#fff; border-color:var(--ink); }
+[data-theme="dawn"] .btn.accent-fill { color:#161513; }
+.btn.ghost.accent { color:var(--accent); border-color:var(--accent); }
+.btn.muted {
+  background:var(--paper); color:var(--dim); border-style:dashed;
+  box-shadow:none; cursor:not-allowed;
+}
+.btn.muted:active { transform:none; box-shadow:none; }
+.btn.sm { padding:10px 14px; font-size:14px; border-radius:10px; box-shadow:3px 3px 0 0 var(--shadow-c); }
+.btn.inline { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; }
+
+.card {
+  border:var(--bw) solid var(--ink); border-radius:var(--radius);
+  padding:18px; margin:var(--s2) 0; background:var(--card);
+  box-shadow:var(--off) var(--off) 0 0 var(--shadow-c);
+}
+[data-theme="vivid"] .card:nth-of-type(3n+1) { border-color:#e3512e; box-shadow:var(--off) var(--off) 0 0 #e3512e66; }
+[data-theme="vivid"] .card:nth-of-type(3n+2) { border-color:#e9b949; box-shadow:var(--off) var(--off) 0 0 #e9b94966; }
+[data-theme="vivid"] .card:nth-of-type(3n) { border-color:#4a7dbf; box-shadow:var(--off) var(--off) 0 0 #4a7dbf66; }
+
+.dim { color:var(--dim); font-size:13px; }
+.accent { color:var(--accent); }
+h1 { font-size:26px; line-height:1.32; letter-spacing:-0.6px; font-weight:800; }
+h2 { font-size:18px; line-height:1.4; margin:var(--s3) 0 var(--s1); font-weight:800; }
+h3 { font-size:16px; line-height:1.4; font-weight:800; }
+
+.chip {
+  border:1.5px solid var(--ink); border-radius:999px;
+  padding:5px 11px; font-size:12px; font-weight:700;
+  background:var(--card); color:var(--ink); display:inline-flex; align-items:center; gap:4px;
+}
+.chip.on, .mood-chip.on { background:var(--accent); color:var(--paper); border-color:var(--accent); }
+.chip.prep { border-style:dashed; color:var(--accent); border-color:var(--accent); }
+.mood-chip { cursor:pointer; font-family:inherit; padding:4px 9px; font-size:11.5px; }
+
+.stamp {
+  width:46px; height:46px; border:2px solid var(--accent); border-radius:50%; color:var(--accent);
+  background:transparent; display:inline-flex; align-items:center; justify-content:center;
+  font-size:11px; font-weight:800; line-height:1.1; transform:rotate(-7deg); flex-shrink:0;
+}
+.stamp.done { background:var(--accent); color:var(--paper); }
+
+/* Hero */
+.hero { padding-top:8px; }
+.hero-badges { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
+.hero-pitch { margin-top:12px; font-size:15px; }
+.hero-actions { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
+
+/* Setup Step Cards */
+.step-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.step-tag {
+  display:inline-block; font-size:12px; font-weight:800; letter-spacing:0.3px;
+  background:var(--ink); color:var(--paper); padding:3px 10px; border-radius:8px;
+}
+.step-title { font-size:18px; font-weight:800; margin-bottom:8px; line-height:1.35; }
+.step-desc { font-size:14.5px; }
+
+.code-box {
+  margin-top:12px; background:var(--paper); border:1.5px dashed var(--ink);
+  border-radius:10px; padding:12px; position:relative;
+}
+.code-box pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-all;
+}
+.code-actions { display:flex; justify-content:flex-end; margin-top:8px; }
+
+/* Checklists */
+.checklist { list-style:none; margin-top:14px; display:flex; flex-direction:column; gap:8px; }
+.checklist label {
+  display:flex; align-items:flex-start; gap:10px; padding:10px 12px;
+  border:1.5px solid var(--ink); border-radius:10px; background:var(--paper);
+  font-size:14px; cursor:pointer; line-height:1.5;
+}
+.checklist input[type="checkbox"] {
+  width:18px; height:18px; margin-top:3px; flex-shrink:0; accent-color:var(--accent); cursor:pointer;
+}
+.checklist label.checked { opacity:0.65; text-decoration:line-through; }
+
+/* Warning notice */
+.notice {
+  margin-top:12px; padding:12px 14px; border-radius:10px;
+  border:1.5px solid var(--accent); background:color-mix(in srgb, var(--accent) 8%, var(--card));
+  font-size:13.5px; line-height:1.6;
+}
+
+/* Feature list */
+.feat-list { list-style:none; display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+.feat-item {
+  border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:15px 16px;
+  background:var(--card); box-shadow:4px 4px 0 0 var(--shadow-c);
+  display:flex; gap:12px; align-items:flex-start;
+}
+.feat-num {
+  width:28px; height:28px; border-radius:8px; background:var(--accent); color:#fff;
+  font-size:13px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:2px;
+}
+[data-theme="dawn"] .feat-num { color:#161513; }
+.feat-body b { display:block; font-size:15px; margin-bottom:2px; }
+.feat-body span { font-size:13.5px; color:color-mix(in srgb, var(--ink) 82%, var(--paper)); display:block; line-height:1.6; }
+
+/* Gear section */
+.disclosure {
+  padding:11px 14px; border-radius:10px; border:1.5px solid var(--ink);
+  background:var(--paper); font-size:12.5px; line-height:1.55; margin-bottom:12px;
+}
+.gear-card {
+  display:flex; flex-direction:column; gap:8px;
+}
+.gear-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+.gear-name { font-size:15.5px; font-weight:800; line-height:1.4; }
+.gear-note { font-size:13.5px; }
+.gear-link {
+  display:inline-flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-top:4px; padding:10px 12px; border:1.5px dashed var(--ink); border-radius:10px;
+  text-decoration:none; font-size:13.5px; font-weight:700; background:var(--paper);
+}
+
+/* FAQ */
+.faq-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
+details.faq {
+  border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--card);
+  box-shadow:4px 4px 0 0 var(--shadow-c); overflow:hidden;
+}
+details.faq summary {
+  padding:15px 16px; font-size:15px; font-weight:800; cursor:pointer; list-style:none;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+details.faq summary::-webkit-details-marker { display:none; }
+details.faq summary::after { content:"+"; font-size:18px; font-weight:800; color:var(--accent); flex-shrink:0; }
+details.faq[open] summary::after { content:"−"; }
+details.faq .faq-a {
+  padding:0 16px 16px; font-size:14px; line-height:1.68;
+  border-top:1px dashed color-mix(in srgb, var(--ink) 25%, transparent); padding-top:12px;
+}
+
+/* Footer */
+.foot-cta { margin-top:var(--s4); display:flex; flex-direction:column; gap:10px; }
+.site-foot {
+  margin-top:32px; padding-top:18px; border-top:1.5px solid var(--ink);
+  font-size:12px; line-height:1.8; color:var(--dim);
+}
+
+/* Toast */
+.toast {
+  position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(16px);
+  background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:999px;
+  font-size:13px; font-weight:700; opacity:0; pointer-events:none; z-index:90;
+  transition:opacity .2s, transform .2s; max-width:calc(100vw - 32px); text-align:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+@keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.rise { opacity:0; }
+.rise.in { animation: rise .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .rise, .rise.in { opacity:1; animation:none; } }
+</style>
+<noscript><style>.rise{opacity:1}</style></noscript>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="back-link" href="https://ssocool.app">← 쏘쿨 홈으로</a>
+    <div class="mood-bar" role="group" aria-label="화면 테마 선택">
+      <button type="button" class="chip mood-chip" data-mood="" onclick="setMood('')">기본</button>
+      <button type="button" class="chip mood-chip" data-mood="dawn" onclick="setMood('dawn')">다크</button>
+      <button type="button" class="chip mood-chip" data-mood="vivid" onclick="setMood('vivid')">비비드</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero rise in">
+    <div class="hero-badges">
+      <span class="chip prep">공개 배포 준비중</span>
+      <span class="dim">쏘쿨 — AI를 내 편으로 세팅하는 놀이터</span>
+    </div>
+    <h1>말만 하면 움직이는 내 폰 AI 비서, <span class="accent">치타</span> 무료 세팅</h1>
+    <p class="hero-pitch">
+      운전 중·이동 중에도 화면 안 보고 말로만 일 시키는 안드로이드 음성 비서입니다.<br>
+      개발사 서버나 구독료 없이, <b>내 PC 서버 + 본인 API 키(BYOK)</b>로 무료 연결할 수 있게 공개 배포판을 다듬고 있습니다.
+    </p>
+    <div class="hero-actions">
+      <a class="btn accent-fill" href="#setup">3단계 세팅 미리 보기 ↓</a>
+      <a class="btn ghost" href="https://www.youtube.com/@ssocool" target="_blank" rel="noopener">▶ @ssocool 유튜브에서 시연 보기</a>
+    </div>
+  </section>
+
+  <!-- 3-Step Setup -->
+  <section id="setup" style="margin-top:32px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <h2 style="margin:0">치타 세팅 3단계</h2>
+      <span class="stamp done">BYOK</span>
+    </div>
+    <p class="dim" style="margin-top:4px">내 목소리와 API 키는 내 장비 안에서만 돕니다.</p>
+
+    <!-- STEP 1 -->
+    <article class="card rise">
+      <div class="step-head">
+        <span class="step-tag">STEP 1</span>
+        <span class="chip">내 PC / 홈 서버</span>
+      </div>
+      <div class="step-title">Tailscale + 본인 AI 키(BYOK)로 브릿지 켜기</div>
+      <p class="step-desc">
+        치타는 개발자 서버를 거치지 않습니다. 내 PC와 폰에 <b>Tailscale</b>을 깔아 둘만의 사설 터널을 만들고, 내가 가진 AI·음성인식 API 키(BYOK)를 PC 브릿지 서버(<code>:8798</code>)에 넣어 두면 끝입니다.
+      </p>
+
+      <div class="code-box">
+        <div class="dim" style="margin-bottom:4px;font-weight:700">앱에 입력할 내 서버 주소 형식 (플레이스홀더)</div>
+        <pre id="server-addr">http://&lt;내-PC-Tailscale-IP&gt;:8798</pre>
+        <div class="code-actions">
+          <button type="button" class="btn ghost sm inline" onclick="copyText('server-addr', '서버 주소 형식을 복사했습니다.')">주소 형식 복사</button>
+        </div>
+      </div>
+
+      <ul class="checklist" aria-label="STEP 1 준비 체크리스트">
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>내 PC에 Tailscale 설치 및 로그인 완료</span></label></li>
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>본인 음성인식·AI API 키(BYOK) 환경변수 설정 완료</span></label></li>
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>치타 브릿지 서버 실행 (포트 <code>8798</code> 대기 확인)</span></label></li>
+      </ul>
+    </article>
+
+    <!-- STEP 2 -->
+    <article class="card rise">
+      <div class="step-head">
+        <span class="step-tag">STEP 2</span>
+        <span class="chip prep">APK 공개 준비중</span>
+      </div>
+      <div class="step-title">안드로이드 치타 앱 설치 &amp; 핵심 권한 3가지</div>
+      <p class="step-desc">
+        안드로이드 폰에도 Tailscale을 켠 뒤 치타 APK를 설치합니다. 주행·이동 중 끊기지 않으려면 아래 <b>3가지 권한</b>이 꼭 필요합니다.
+      </p>
+
+      <div style="margin-top:14px">
+        <button type="button" class="btn muted" onclick="showToast('공개용 APK 배포 링크를 준비 중입니다. @ssocool 채널에서 가장 먼저 안내합니다.')">
+          APK 공개 링크 준비중 (배포 전)
+        </button>
+      </div>
+
+      <ul class="checklist" aria-label="STEP 2 핵심 권한 체크리스트">
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span><b>마이크 권한 허용</b> — 이어셋·대기 상태에서 음성 입력 수신</span></label></li>
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span><b>근처 기기(블루투스) 허용</b> — 한쪽 이어셋·차량 오디오 연결</span></label></li>
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span><b>배터리 최적화 예외(제한 없음)</b> — 화면 꺼진 뒤에도 백그라운드 유지</span></label></li>
+      </ul>
+    </article>
+
+    <!-- STEP 3 -->
+    <article class="card rise">
+      <div class="step-head">
+        <span class="step-tag">STEP 3 (선택)</span>
+        <span class="chip">오픈소스 연동</span>
+      </div>
+      <div class="step-title">DroidPod으로 내 폰 앱까지 조작하기</div>
+      <p class="step-desc">
+        음성으로 AI와 대화하는 데서 한 발 더 나가, 내 안드로이드 앱 화면을 직접 조작하게 만들고 싶다면 오픈소스 <b>DroidPod</b>을 함께 붙일 수 있습니다.
+      </p>
+      <div style="margin-top:12px">
+        <a class="btn ghost sm" href="https://github.com/HyunSeob/droidpod" target="_blank" rel="noopener">
+          GitHub에서 DroidPod 공식 저장소 보기 ↗
+        </a>
+      </div>
+      <div class="notice">
+        <b>보호 앱 주의사항:</b> 금융·결제·패스·보안 폴더 등 OS가 보호하는 앱은 접근성/화면 제어 권한이 차단되거나 화면이 가려집니다. 운전 중에는 화면 조작 결과 확인이 위험할 수 있으니 꼭 정차 후 또는 음성 확인 가능한 작업에만 사용하세요.
+      </div>
+    </article>
+  </section>
+
+  <!-- 실사용 특징 3줄 -->
+  <section style="margin-top:32px" class="rise">
+    <h2>실사용 특징 3줄 요약</h2>
+    <ul class="feat-list">
+      <li class="feat-item">
+        <span class="feat-num">1</span>
+        <div class="feat-body">
+          <b>말투·템포 자가 분석 &amp; 자동 보정</b>
+          <span>말하다 잠시 쉬어도 중간에 끊기지 않게 서버가 호흡 템포를 스스로 학습·보정합니다. 수동으로 초(sec) 숫자를 맞출 필요가 없습니다.</span>
+        </div>
+      </li>
+      <li class="feat-item">
+        <span class="feat-num">2</span>
+        <div class="feat-body">
+          <b>블루투스 이어셋 &amp; 화면 꺼짐 절전</b>
+          <span>블루투스 이어셋 마이크와 바로 맞물리며, 폰 화면을 끄고 주머니나 거치대에 둔 상태에서도 절전 모드로 안정적으로 대기합니다.</span>
+        </div>
+      </li>
+      <li class="feat-item">
+        <span class="feat-num">3</span>
+        <div class="feat-body">
+          <b>노이즈 제거 + 고유명사 단어장(<code>keyterms</code>)</b>
+          <span>주행 소음과 배경 잡음을 걸러내고, 내 작업명·인명·줄임말을 <code>keyterms</code> 단어장에 등록해 오타를 줄입니다.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 추천 실사용 장비 -->
+  <section style="margin-top:32px" class="rise">
+    <h2>추천 실사용 장비</h2>
+    <div class="disclosure" role="note">
+      이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+    </div>
+
+    <div class="card gear-card">
+      <div class="gear-top">
+        <div class="gear-name">1. 한쪽 / 클립형 블루투스 이어셋</div>
+        <span class="chip prep">실사용 테스트 예정</span>
+      </div>
+      <p class="gear-note">예: <b>브리츠 BZ-QR3</b> — 귀를 완전히 막지 않아 운전·보행 중 주변 소리를 들으면서 치타에게 말 걸기 좋은 클립형 폼팩터 후보입니다.</p>
+      <a class="gear-link" href="#gear-placeholder" onclick="event.preventDefault();showToast('장비 실사용 테스트 후 제휴 링크가 연결될 예정입니다.')">
+        <span>추천 제품 보기 (브리츠 BZ-QR3 등)</span>
+        <span class="chip">링크 준비중</span>
+      </a>
+    </div>
+
+    <div class="card gear-card">
+      <div class="gear-top">
+        <div class="gear-name">2. 차량용 거치대 / 맥세이프</div>
+        <span class="chip prep">슬롯 준비중</span>
+      </div>
+      <p class="gear-note">운전 중 시야를 가리지 않는 위치에 폰을 고정해 두면, 블루투스 연결 상태와 치타 응답 말풍선을 안전하게 보조 확인할 수 있습니다.</p>
+      <a class="gear-link" href="#gear-placeholder" onclick="event.preventDefault();showToast('차량용 거치대 추천 링크는 준비중입니다.')">
+        <span>차량용 거치대 추천</span>
+        <span class="chip">링크 준비중</span>
+      </a>
+    </div>
+
+    <div class="card gear-card">
+      <div class="gear-top">
+        <div class="gear-name">3. 홈 서버 / 저전력 미니 PC (옵션)</div>
+        <span class="chip prep">슬롯 준비중</span>
+      </div>
+      <p class="gear-note">메인 데스크톱을 24시간 켜두기 부담스러울 때, 브릿지 서버를 상시 띄워 두는 용도의 초소형 미니 PC 구성입니다.</p>
+      <a class="gear-link" href="#gear-placeholder" onclick="event.preventDefault();showToast('홈 서버용 미니 PC 추천 링크는 준비중입니다.')">
+        <span>미니 PC 추천 구성</span>
+        <span class="chip">링크 준비중</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section style="margin-top:32px" class="rise">
+    <h2>자주 묻는 질문</h2>
+    <div class="faq-list">
+      <details class="faq">
+        <summary>Q. 비용이 얼마나 드나요?</summary>
+        <div class="faq-a">
+          치타 앱과 브릿지 서버는 무료로 공개할 예정이며, 월 구독료가 없습니다. 다만 사용자가 직접 연결한 외부 음성인식·AI API 키(BYOK)의 사용량만큼만 각 서비스 제공사에 실비로 청구됩니다.
+        </div>
+      </details>
+      <details class="faq">
+        <summary>Q. 내 목소리·데이터가 어디에 가나요?</summary>
+        <div class="faq-a">
+          개발자나 제3자 중계 서버로 가지 않습니다. <b>Tailscale</b> 사설망을 통해 내 안드로이드 폰에서 내 PC 서버로 직접 전달되며, 음성 인식·AI 처리도 내가 입력한 내 API 키 계정으로만 통신합니다.
+        </div>
+      </details>
+      <details class="faq">
+        <summary>Q. 아이폰(iOS)도 되나요?</summary>
+        <div class="faq-a">
+          <b>현재는 안드로이드 전용입니다.</b> 화면이 꺼진 상태에서의 상시 마이크 대기, 블루투스 오디오 제어, 화면 위 오버레이 구조 때문에 iOS 지원은 아직 계획되어 있지 않습니다.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Footer / CTA -->
+  <section class="foot-cta rise">
+    <a class="btn accent-fill" href="https://www.youtube.com/@ssocool" target="_blank" rel="noopener">
+      ▶ @ssocool 유튜브 영상 보러가기
+    </a>
+    <button type="button" class="btn ghost" onclick="showToast('업데이트 알림 채널(준비중) 오픈 시 유튜브 커뮤니티와 고정 댓글로 안내드립니다.')">
+      🔔 공개 배포 &amp; 업데이트 알림 받기 (준비중)
+    </button>
+  </section>
+
+  <footer class="site-foot">
+    <b>쏘쿨</b> — AI를 내 편으로 세팅하는 놀이터 · ssocool.app<br>
+    이 페이지는 공개 배포 전 미리보기 시안(Draft)입니다.
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+function paintMood() {
+  var cur = '';
+  try { cur = localStorage.getItem('ssocool_mood') || ''; } catch (e) {}
+  document.querySelectorAll('.mood-chip').forEach(function (btn) {
+    btn.classList.toggle('on', btn.dataset.mood === cur);
+  });
+}
+function setMood(m) {
+  try {
+    if (m) localStorage.setItem('ssocool_mood', m);
+    else localStorage.removeItem('ssocool_mood');
+  } catch (e) {}
+  if (m) document.documentElement.setAttribute('data-theme', m);
+  else document.documentElement.removeAttribute('data-theme');
+  paintMood();
+}
+paintMood();
+
+function toggleCheck(box) {
+  var lbl = box.closest('label');
+  if (lbl) lbl.classList.toggle('checked', box.checked);
+}
+
+var toastTimer = null;
+function showToast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+}
+
+function copyText(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var txt = el.textContent.trim();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () {
+      showToast(msg);
+    }).catch(function () {
+      fallbackCopy(txt, msg);
+    });
+  } else {
+    fallbackCopy(txt, msg);
+  }
+}
+function fallbackCopy(txt, msg) {
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('직접 드래그해서 복사해 주세요.'); }
+  document.body.removeChild(ta);
+}
+
+(function () {
+  var els = document.querySelectorAll('.rise');
+  function revealVisible() {
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    els.forEach(function (e) {
+      if (e.classList.contains('in')) return;
+      if (e.getBoundingClientRect().top < vh + 40) e.classList.add('in');
+    });
+  }
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(function (e) { e.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (en) {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.01, rootMargin: '60px 0px' });
+  els.forEach(function (e) { io.observe(e); });
+  window.addEventListener('scroll', revealVisible, { passive: true });
+  window.addEventListener('hashchange', revealVisible);
+  revealVisible();
+})();
+</script>
+</body>
+</html>
