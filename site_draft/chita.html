@@ -3,539 +3,1875 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>치타 무료 세팅 — 쏘쿨 ssocool.app</title>
-<meta name="description" content="말만 하면 움직이는 내 폰 AI 비서, 치타 무료 세팅 가이드. Tailscale + 본인 API 키(BYOK)로 구독료 없이 시작하세요.">
+<title>치타(Chita) — 양손 묶인 시간, AI 핸즈프리로 · 쏘쿨</title>
+<meta name="description" content="폰을 들지 않고, 키보드도 안 치고, AI 안경도 없이. 지금 쓰는 안드로이드 폰과 내 PC의 Orca로 연결하는 오픈소스 AI 핸즈프리 음성 비서 치타.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="쏘쿨">
+<meta name="apple-mobile-web-app-title" content="쏘쿨 치타">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#F4F5F7">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<script>try{var t=localStorage.getItem('ssocool_mood');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&display=swap">
+<script>try{var t=localStorage.getItem('ssocool_mood');if(t==='dawn')document.documentElement.setAttribute('data-theme','dawn');}catch(e){}</script>
 <style>
 :root {
-  --paper:#faf8f4; --ink:#111; --accent:#e3512e; --dim:#8a857c;
-  --card:#fff; --shadow-c:rgba(17,17,17,.14);
-  --radius:14px; --bw:2px; --off:5px;
-  --s1:8px; --s2:16px; --s3:24px; --s4:40px;
+  --canvas: #F4F5F7;
+  --stage: #FFFFFF;
+  --surface-sub: #ECEEF2;
+  --ink: #0F1216;
+  --muted: #5A6472;
+  --hairline: rgba(15, 18, 22, 0.08);
+  --hairline-strong: rgba(15, 18, 22, 0.14);
+  --signal: #FF7A1A;
+  --signal-hover: #E8680C;
+  --signal-soft: rgba(255, 122, 26, 0.10);
+  --stage-shadow: 0 1px 2px rgba(15, 18, 22, 0.04), 0 12px 32px rgba(15, 18, 22, 0.06);
+  --cockpit-bg: #10141A;
+  --cockpit-surface: #171D26;
+  --cockpit-border: rgba(255, 255, 255, 0.10);
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --sans: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 }
+
+html {
+  color-scheme: light dark;
+  scroll-behavior: smooth;
+}
+
 [data-theme="dawn"] {
   color-scheme: dark;
-  --paper:#161513; --ink:#f2efe9; --accent:#ff6b4a; --dim:#9a948a;
-  --card:#211f1c; --shadow-c:rgba(0,0,0,.5);
+  --canvas: #0C0F13;
+  --stage: #141920;
+  --surface-sub: #1B222C;
+  --ink: #F1F4F8;
+  --muted: #8E98A6;
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
+  --signal: #FF7A1A;
+  --signal-hover: #FF8E3C;
+  --signal-soft: rgba(255, 122, 26, 0.14);
+  --stage-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 40px rgba(0, 0, 0, 0.36);
 }
-[data-theme="vivid"] {
-  --paper:#fffdf4; --card:#fff;
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
-* { margin:0; padding:0; box-sizing:border-box; }
-html { scroll-behavior:smooth; }
+
 body {
-  background:var(--paper); color:var(--ink);
-  font-family:'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-  letter-spacing:-0.2px; word-break:keep-all; overflow-wrap:break-word;
-  line-height:1.7; min-height:100dvh; padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  transition: background .25s, color .25s;
-}
-a { color:inherit; }
-
-/* Sticky compact header */
-.topbar {
-  position:sticky; top:0; z-index:40;
-  background:color-mix(in srgb, var(--paper) 92%, transparent);
-  backdrop-filter:blur(8px);
-  border-bottom:var(--bw) solid var(--ink);
-}
-.topbar-inner {
-  max-width:520px; margin:0 auto; padding:10px 20px;
-  display:flex; align-items:center; justify-content:space-between; gap:10px;
-}
-.back-link {
-  font-size:14px; font-weight:700; text-decoration:none;
-  display:inline-flex; align-items:center; gap:4px; white-space:nowrap;
-}
-.back-link:hover { color:var(--accent); }
-.mood-bar { display:flex; align-items:center; gap:4px; flex-shrink:0; }
-
-main { max-width:520px; margin:0 auto; padding:24px 20px 80px; }
-
-.btn {
-  display:block; width:100%; padding:15px 16px; border:2px solid var(--ink);
-  background:var(--ink); color:var(--paper);
-  font-size:16px; font-weight:700; text-align:center; text-decoration:none;
-  border-radius:12px; cursor:pointer; font-family:inherit;
-  line-height:1.35; box-shadow:4px 4px 0 0 var(--shadow-c);
-  transition:transform .12s, box-shadow .12s;
-}
-.btn:active { transform:translate(3px,3px); box-shadow:1px 1px 0 0 var(--shadow-c); }
-.btn.ghost { background:var(--card); color:var(--ink); }
-.btn.accent-fill { background:var(--accent); color:#fff; border-color:var(--ink); }
-[data-theme="dawn"] .btn.accent-fill { color:#161513; }
-.btn.ghost.accent { color:var(--accent); border-color:var(--accent); }
-.btn.muted {
-  background:var(--paper); color:var(--dim); border-style:dashed;
-  box-shadow:none; cursor:not-allowed;
-}
-.btn.muted:active { transform:none; box-shadow:none; }
-.btn.sm { padding:10px 14px; font-size:14px; border-radius:10px; box-shadow:3px 3px 0 0 var(--shadow-c); }
-.btn.inline { display:inline-flex; align-items:center; justify-content:center; gap:6px; width:auto; }
-
-.card {
-  border:var(--bw) solid var(--ink); border-radius:var(--radius);
-  padding:18px; margin:var(--s2) 0; background:var(--card);
-  box-shadow:var(--off) var(--off) 0 0 var(--shadow-c);
-}
-[data-theme="vivid"] .card:nth-of-type(3n+1) { border-color:#e3512e; box-shadow:var(--off) var(--off) 0 0 #e3512e66; }
-[data-theme="vivid"] .card:nth-of-type(3n+2) { border-color:#e9b949; box-shadow:var(--off) var(--off) 0 0 #e9b94966; }
-[data-theme="vivid"] .card:nth-of-type(3n) { border-color:#4a7dbf; box-shadow:var(--off) var(--off) 0 0 #4a7dbf66; }
-
-.dim { color:var(--dim); font-size:13px; }
-.accent { color:var(--accent); }
-h1 { font-size:26px; line-height:1.32; letter-spacing:-0.6px; font-weight:800; }
-h2 { font-size:18px; line-height:1.4; margin:var(--s3) 0 var(--s1); font-weight:800; }
-h3 { font-size:16px; line-height:1.4; font-weight:800; }
-
-.chip {
-  border:1.5px solid var(--ink); border-radius:999px;
-  padding:5px 11px; font-size:12px; font-weight:700;
-  background:var(--card); color:var(--ink); display:inline-flex; align-items:center; gap:4px;
-}
-.chip.on, .mood-chip.on { background:var(--accent); color:var(--paper); border-color:var(--accent); }
-.chip.prep { border-style:dashed; color:var(--accent); border-color:var(--accent); }
-.mood-chip { cursor:pointer; font-family:inherit; padding:4px 9px; font-size:11.5px; }
-
-.stamp {
-  width:46px; height:46px; border:2px solid var(--accent); border-radius:50%; color:var(--accent);
-  background:transparent; display:inline-flex; align-items:center; justify-content:center;
-  font-size:11px; font-weight:800; line-height:1.1; transform:rotate(-7deg); flex-shrink:0;
-}
-.stamp.done { background:var(--accent); color:var(--paper); }
-
-/* Hero */
-.hero { padding-top:8px; }
-.hero-badges { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
-.hero-pitch { margin-top:12px; font-size:15px; }
-.hero-actions { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
-
-/* Setup Step Cards */
-.step-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
-.step-tag {
-  display:inline-block; font-size:12px; font-weight:800; letter-spacing:0.3px;
-  background:var(--ink); color:var(--paper); padding:3px 10px; border-radius:8px;
-}
-.step-title { font-size:18px; font-weight:800; margin-bottom:8px; line-height:1.35; }
-.step-desc { font-size:14.5px; }
-
-.code-box {
-  margin-top:12px; background:var(--paper); border:1.5px dashed var(--ink);
-  border-radius:10px; padding:12px; position:relative;
-}
-.code-box pre {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-all;
-}
-.code-actions { display:flex; justify-content:flex-end; margin-top:8px; }
-
-/* Checklists */
-.checklist { list-style:none; margin-top:14px; display:flex; flex-direction:column; gap:8px; }
-.checklist label {
-  display:flex; align-items:flex-start; gap:10px; padding:10px 12px;
-  border:1.5px solid var(--ink); border-radius:10px; background:var(--paper);
-  font-size:14px; cursor:pointer; line-height:1.5;
-}
-.checklist input[type="checkbox"] {
-  width:18px; height:18px; margin-top:3px; flex-shrink:0; accent-color:var(--accent); cursor:pointer;
-}
-.checklist label.checked { opacity:0.65; text-decoration:line-through; }
-
-/* Warning notice */
-.notice {
-  margin-top:12px; padding:12px 14px; border-radius:10px;
-  border:1.5px solid var(--accent); background:color-mix(in srgb, var(--accent) 8%, var(--card));
-  font-size:13.5px; line-height:1.6;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  letter-spacing: -0.015em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100dvh;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* Feature list */
-.feat-list { list-style:none; display:flex; flex-direction:column; gap:12px; margin-top:8px; }
-.feat-item {
-  border:var(--bw) solid var(--ink); border-radius:var(--radius); padding:15px 16px;
-  background:var(--card); box-shadow:4px 4px 0 0 var(--shadow-c);
-  display:flex; gap:12px; align-items:flex-start;
-}
-.feat-num {
-  width:28px; height:28px; border-radius:8px; background:var(--accent); color:#fff;
-  font-size:13px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;
-  flex-shrink:0; margin-top:2px;
-}
-[data-theme="dawn"] .feat-num { color:#161513; }
-.feat-body b { display:block; font-size:15px; margin-bottom:2px; }
-.feat-body span { font-size:13.5px; color:color-mix(in srgb, var(--ink) 82%, var(--paper)); display:block; line-height:1.6; }
-
-/* Gear section */
-.disclosure {
-  padding:11px 14px; border-radius:10px; border:1.5px solid var(--ink);
-  background:var(--paper); font-size:12.5px; line-height:1.55; margin-bottom:12px;
-}
-.gear-card {
-  display:flex; flex-direction:column; gap:8px;
-}
-.gear-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
-.gear-name { font-size:15.5px; font-weight:800; line-height:1.4; }
-.gear-note { font-size:13.5px; }
-.gear-link {
-  display:inline-flex; align-items:center; justify-content:space-between; gap:8px;
-  margin-top:4px; padding:10px 12px; border:1.5px dashed var(--ink); border-radius:10px;
-  text-decoration:none; font-size:13.5px; font-weight:700; background:var(--paper);
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-/* FAQ */
-.faq-list { display:flex; flex-direction:column; gap:10px; margin-top:8px; }
-details.faq {
-  border:var(--bw) solid var(--ink); border-radius:var(--radius); background:var(--card);
-  box-shadow:4px 4px 0 0 var(--shadow-c); overflow:hidden;
-}
-details.faq summary {
-  padding:15px 16px; font-size:15px; font-weight:800; cursor:pointer; list-style:none;
-  display:flex; align-items:center; justify-content:space-between; gap:12px;
-}
-details.faq summary::-webkit-details-marker { display:none; }
-details.faq summary::after { content:"+"; font-size:18px; font-weight:800; color:var(--accent); flex-shrink:0; }
-details.faq[open] summary::after { content:"−"; }
-details.faq .faq-a {
-  padding:0 16px 16px; font-size:14px; line-height:1.68;
-  border-top:1px dashed color-mix(in srgb, var(--ink) 25%, transparent); padding-top:12px;
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
-/* Footer */
-.foot-cta { margin-top:var(--s4); display:flex; flex-direction:column; gap:10px; }
-.site-foot {
-  margin-top:32px; padding-top:18px; border-top:1.5px solid var(--ink);
-  font-size:12px; line-height:1.8; color:var(--dim);
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 
-/* Toast */
+.wrap {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+/* ── Top Navigation ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: 60px;
+  background: color-mix(in srgb, var(--canvas) 84%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.topnav-inner {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.nav-back {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-back:hover {
+  color: var(--ink);
+}
+
+.nav-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--hairline-strong);
+  flex-shrink: 0;
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.wordmark-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 3px var(--signal-soft);
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.theme-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--stage);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.theme-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.nav-gh {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--stage);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-gh:hover {
+  border-color: var(--ink);
+}
+
+/* ── Hero ── */
+.hero {
+  padding: 56px 0 64px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--stage);
+  border: 1px solid var(--hairline-strong);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+}
+
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--signal);
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--signal);
+  opacity: 0;
+  animation: dotPulse 2.4s ease-out infinite;
+}
+
+@keyframes dotPulse {
+  0% { transform: scale(0.7); opacity: 0.7; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.hero-title {
+  margin-top: 22px;
+  font-size: clamp(2.35rem, 4.8vw, 4.05rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.hero-title .line-accent {
+  display: block;
+}
+
+.hero-pitch {
+  margin-top: 20px;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  line-height: 1.68;
+  color: var(--muted);
+  max-width: 480px;
+}
+
+.hero-pitch strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.hero-cta-row {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 10px;
+  background: var(--signal);
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(15, 18, 22, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+[data-theme="dawn"] .btn-primary {
+  color: #0C0F13;
+}
+
+.btn-primary:hover {
+  background: var(--signal-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.link-subtle {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 2px;
+  transition: color 0.15s ease;
+}
+
+.link-subtle:hover {
+  color: var(--ink);
+}
+
+/* ── Signature Centerpiece: Dark-Anodized Cheetah Cockpit Stage ── */
+.cockpit {
+  position: relative;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(255, 122, 26, 0.10) 0%, transparent 58%),
+    linear-gradient(180deg, #161C24 0%, #0E1218 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 24px 56px -12px rgba(10, 14, 20, 0.34),
+    0 0 0 1px rgba(15, 18, 22, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #F1F4F8;
+  overflow: hidden;
+  padding: 18px 20px 16px;
+}
+
+.cockpit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.cockpit-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #8E98A6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cockpit-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--state-dot, #FF7A1A);
+  box-shadow: 0 0 10px var(--state-dot, #FF7A1A);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cockpit-state-badge {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #D4DCE6;
+}
+
+.cockpit-body {
+  display: grid;
+  grid-template-columns: 196px 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 0 18px;
+  min-height: 256px;
+}
+
+.mascot-frame {
+  position: relative;
+  width: 196px;
+  height: 204px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.mascot-halo {
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--acc-glow, rgba(255, 122, 26, 0.22)) 0%, transparent 68%);
+  filter: blur(8px);
+  pointer-events: none;
+  transition: background 0.35s ease;
+}
+
+.mascot-stage {
+  --acc: #FF9344;
+  --acc-hi: #FFC394;
+  --acc-lo: #D9600B;
+  --acc-dark: #873A04;
+  --acc-glow: rgba(255, 122, 26, 0.26);
+  width: 186px;
+  height: 186px;
+  position: relative;
+  z-index: 2;
+}
+
+.mascot-stage[data-state="idle"]   { --acc: #86d8b8; --acc-hi: #bef0dc; --acc-lo: #4a9d80; --acc-dark: #2c6450; --acc-glow: rgba(134,216,184,0.24); }
+.mascot-stage[data-state="listen"] { --acc: #4ade80; --acc-hi: #9df7bc; --acc-lo: #1ea853; --acc-dark: #146c37; --acc-glow: rgba(74,222,128,0.34); }
+.mascot-stage[data-state="think"]  { --acc: #FF9344; --acc-hi: #FFC394; --acc-lo: #D9600B; --acc-dark: #873A04; --acc-glow: rgba(255,122,26,0.34); }
+.mascot-stage[data-state="sent"]   { --acc: #56c2ff; --acc-hi: #a9e0ff; --acc-lo: #1c85c7; --acc-dark: #10507a; --acc-glow: rgba(86,194,255,0.34); }
+
+.mascot-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.45));
+}
+
+/* SVG Mascot Animations from cheetah_overlay.html */
+.hero-m { transform-origin: 162px 228px; transition: transform 0.25s ease, opacity 0.25s ease; }
+.tail-grp { transform-origin: 96px 218px; }
+.head-grp { transform-origin: 158px 142px; }
+.ear-l { transform-origin: 110px 66px; }
+.ear-r { transform-origin: 204px 66px; }
+.arm-l { transform-origin: 118px 168px; }
+.arm-r { transform-origin: 206px 168px; }
+.eye-l-blink { transform-origin: 131px 104px; }
+.eye-r-blink { transform-origin: 200px 104px; }
+.pupil { transition: transform 0.25s ease; }
+.eye-happy { opacity: 0; transition: opacity 0.18s ease; }
+.tick-l, .tick-r, .ring, .spark-grp, .think-grp { opacity: 0; }
+.key-cap { transform-origin: 195px 222px; transition: transform 0.08s ease; }
+
+.acc-top  { stop-color: var(--acc-hi); }
+.acc-mid  { stop-color: var(--acc); }
+.acc-lo   { stop-color: var(--acc-lo); }
+.acc-dark { stop-color: var(--acc-dark); }
+.acc-fill { fill: var(--acc); transition: fill 0.25s ease; }
+.acc-hi   { fill: var(--acc-hi); transition: fill 0.25s ease; }
+.acc-stroke { stroke: var(--acc); transition: stroke 0.25s ease; }
+
+@keyframes breathe { 0%,100%{transform:translateY(0) scale(1,1)} 50%{transform:translateY(-2.5px) scale(1.012,.99)} }
+@keyframes tailIdle { 0%,100%{transform:rotate(-3deg)} 50%{transform:rotate(6deg)} }
+@keyframes tailFast { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(10deg)} }
+@keyframes earTwitch { 0%,82%,100%{transform:rotate(0deg)} 86%{transform:rotate(-9deg)} 90%{transform:rotate(4deg)} }
+@keyframes blinkEye { 0%,43%,48%,100%{transform:scaleY(1)} 45.5%{transform:scaleY(.08)} }
+@keyframes headListen { 0%,100%{transform:rotate(-1.5deg) translateY(0)} 50%{transform:rotate(2.2deg) translateY(2.8px)} }
+@keyframes headThink { 0%,100%{transform:rotate(-5.5deg) translateY(-1px)} 50%{transform:rotate(4deg) translateY(.5px)} }
+@keyframes pawL { 0%,100%{transform:translateY(0) rotate(0)} 45%{transform:translateY(7px) rotate(3.5deg)} }
+@keyframes pawR { 0%,100%{transform:translateY(6.5px) rotate(-3deg)} 45%{transform:translateY(0) rotate(0)} }
+@keyframes keyPress { 0%,72%,100%{transform:translateY(0)} 20%{transform:translateY(3.6px)} }
+@keyframes tickPop { 0%,100%{opacity:.25} 50%{opacity:1} }
+@keyframes pulseRing { 0%{opacity:.65;transform:scale(.76)} 100%{opacity:0;transform:scale(1.26)} }
+@keyframes waveThink { 0%,100%{transform:translateY(0);opacity:.85} 50%{transform:translateY(-3px);opacity:1} }
+@keyframes orbBob { 0%,100%{transform:translateY(0) scale(.85);opacity:.35} 50%{transform:translateY(-5px) scale(1.1);opacity:1} }
+@keyframes sentBounce { 0%{transform:translateY(0) scale(1,1)} 20%{transform:translateY(4px) scale(1.05,.94)} 48%{transform:translateY(-14px) scale(.96,1.05)} 74%{transform:translateY(2px) scale(1.03,.97)} 100%{transform:translateY(0) scale(1,1)} }
+@keyframes sparkBurst { 0%{opacity:0;transform:scale(.4) translateY(6px)} 35%{opacity:1} 100%{opacity:0;transform:scale(1.1) translateY(-14px)} }
+
+.mascot-stage[data-state="idle"] .hero-m { animation: breathe 3.4s ease-in-out infinite; }
+.mascot-stage[data-state="idle"] .tail-grp { animation: tailIdle 3.2s ease-in-out infinite; }
+.mascot-stage[data-state="idle"] .eye-l-blink,
+.mascot-stage[data-state="idle"] .eye-r-blink { animation: blinkEye 4.4s infinite; }
+.mascot-stage[data-state="idle"] .ear-l { animation: earTwitch 5.2s ease-in-out infinite; }
+
+.mascot-stage[data-state="listen"] .head-grp { animation: headListen .52s ease-in-out infinite; }
+.mascot-stage[data-state="listen"] .tail-grp { animation: tailFast .72s ease-in-out infinite; }
+.mascot-stage[data-state="listen"] .arm-l { animation: pawL .22s ease-in-out infinite; }
+.mascot-stage[data-state="listen"] .arm-r { animation: pawR .22s ease-in-out infinite; }
+.mascot-stage[data-state="listen"] .tick-l,
+.mascot-stage[data-state="listen"] .tick-r { animation: tickPop .28s ease-in-out infinite; }
+.mascot-stage[data-state="listen"] .tick-r { animation-delay: .14s; }
+.mascot-stage[data-state="listen"] .ring { animation: pulseRing 1.15s ease-out infinite; transform-origin: 162px 118px; }
+.mascot-stage[data-state="listen"] .ring.r2 { animation-delay: .55s; }
+.mascot-stage[data-state="listen"] .k1 { animation: keyPress .44s infinite .00s; }
+.mascot-stage[data-state="listen"] .k2 { animation: keyPress .44s infinite .16s; }
+.mascot-stage[data-state="listen"] .k3 { animation: keyPress .44s infinite .06s; }
+.mascot-stage[data-state="listen"] .k4 { animation: keyPress .44s infinite .24s; }
+.mascot-stage[data-state="listen"] .k5 { animation: keyPress .44s infinite .11s; }
+.mascot-stage[data-state="listen"] .k6 { animation: keyPress .44s infinite .29s; }
+.mascot-stage[data-state="listen"] .k7 { animation: keyPress .44s infinite .19s; }
+.mascot-stage[data-state="listen"] .k8 { animation: keyPress .44s infinite .04s; }
+
+.mascot-stage[data-state="think"] .head-grp { animation: headThink 1.3s ease-in-out infinite; }
+.mascot-stage[data-state="think"] .tail-grp { animation: tailIdle 2.1s ease-in-out infinite; }
+.mascot-stage[data-state="think"] .pupil { transform: translate(2.8px, -2.5px); }
+.mascot-stage[data-state="think"] .think-grp { opacity: 1; }
+.mascot-stage[data-state="think"] .orb { animation: orbBob 1s ease-in-out infinite; }
+.mascot-stage[data-state="think"] .orb.o2 { animation-delay: .18s; }
+.mascot-stage[data-state="think"] .orb.o3 { animation-delay: .36s; }
+.mascot-stage[data-state="think"] .k1 { animation: waveThink .9s infinite .00s; }
+.mascot-stage[data-state="think"] .k2 { animation: waveThink .9s infinite .08s; }
+.mascot-stage[data-state="think"] .k3 { animation: waveThink .9s infinite .16s; }
+.mascot-stage[data-state="think"] .k4 { animation: waveThink .9s infinite .24s; }
+.mascot-stage[data-state="think"] .k5 { animation: waveThink .9s infinite .32s; }
+.mascot-stage[data-state="think"] .k6 { animation: waveThink .9s infinite .40s; }
+.mascot-stage[data-state="think"] .k7 { animation: waveThink .9s infinite .48s; }
+.mascot-stage[data-state="think"] .k8 { animation: waveThink .9s infinite .56s; }
+
+.mascot-stage[data-state="sent"] .hero-m { animation: sentBounce .72s cubic-bezier(.22,1,.36,1) 1; }
+.mascot-stage[data-state="sent"] .tail-grp { animation: tailFast .45s ease-in-out 2; }
+.mascot-stage[data-state="sent"] .eye-normal { opacity: 0; }
+.mascot-stage[data-state="sent"] .eye-happy { opacity: 1; }
+.mascot-stage[data-state="sent"] .spark-grp { opacity: 1; }
+.mascot-stage[data-state="sent"] .sp { animation: sparkBurst .8s ease-out infinite; }
+.mascot-stage[data-state="sent"] .sp.s2 { animation-delay: .15s; }
+.mascot-stage[data-state="sent"] .sp.s3 { animation-delay: .3s; }
+
+/* Voice Exchange Feed inside Cockpit */
+.voice-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.voice-msg {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  transition: opacity 0.28s ease, transform 0.28s ease, border-color 0.28s ease;
+}
+
+.voice-msg.is-dim {
+  opacity: 0.35;
+  transform: translateY(3px);
+}
+
+.voice-msg.is-reply {
+  background: rgba(255, 122, 26, 0.10);
+  border-color: rgba(255, 122, 26, 0.28);
+}
+
+.voice-role {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #8E98A6;
+  margin-bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.voice-msg.is-reply .voice-role {
+  color: #FF9D55;
+}
+
+.voice-text {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #F4F6F9;
+}
+
+.wave-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.wave-bars.active {
+  opacity: 1;
+}
+
+.wave-bars span {
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: #4ADE80;
+  animation: eqBar 0.7s ease-in-out infinite;
+}
+
+.wave-bars span:nth-child(2) { animation-delay: 0.15s; }
+.wave-bars span:nth-child(3) { animation-delay: 0.30s; }
+.wave-bars span:nth-child(4) { animation-delay: 0.10s; }
+
+@keyframes eqBar {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+.cockpit-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #8E98A6;
+}
+
+.cockpit-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cockpit-dot-btn {
+  width: 18px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  transition: background-color 0.2s ease, width 0.2s ease;
+}
+
+.cockpit-dot-btn.active {
+  width: 26px;
+  background: var(--signal);
+}
+
+/* ── Proof Strip ── */
+.proof-strip {
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: 28px 0;
+}
+
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.proof-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.proof-label {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.proof-label::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+  flex-shrink: 0;
+}
+
+.proof-desc {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* ── Section Rhythm ── */
+.section {
+  padding: 76px 0;
+}
+
+.section + .section {
+  border-top: 1px solid var(--hairline);
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 36px;
+}
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--signal);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.03em;
+}
+
+.section-sub {
+  font-size: 14.5px;
+  color: var(--muted);
+  max-width: 380px;
+  line-height: 1.6;
+}
+
+/* ── 3-Step Visual Setup Flow ── */
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.step-panel {
+  background: var(--stage);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--stage-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.step-num {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--signal);
+  letter-spacing: 0.02em;
+}
+
+.meta-pill {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--surface-sub);
+  padding: 3px 9px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.step-heading {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.step-copy {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.code-panel {
+  margin-top: auto;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.code-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.code-panel-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.copy-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--stage);
+  border: 1px solid var(--hairline-strong);
+  padding: 3px 9px;
+  border-radius: 6px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.copy-btn:hover {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.code-panel pre {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--ink);
+  white-space: pre;
+  overflow-x: auto;
+  word-break: normal;
+  padding-bottom: 2px;
+}
+
+.code-endpoint {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.perm-list {
+  list-style: none;
+  margin-top: auto;
+  border-top: 1px solid var(--hairline);
+}
+
+.perm-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13.5px;
+}
+
+.perm-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.perm-list strong {
+  font-weight: 600;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.perm-list span {
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.step-ext-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ext-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--canvas);
+  border: 1px solid var(--hairline-strong);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: border-color 0.15s ease;
+}
+
+.ext-link:hover {
+  border-color: var(--ink);
+}
+
+.step-caution {
+  font-size: 12.5px;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* ── Real Feature Breakdown ── */
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 36px;
+}
+
+.feat-col {
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feat-kicker {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.feat-col h3 {
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.feat-col p {
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.feat-col code {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  background: var(--surface-sub);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--ink);
+}
+
+/* ── Gear Shelf ── */
+.gear-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.gear-item {
+  background: var(--stage);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gear-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gear-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.gear-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.gear-foot {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.disclosure-line {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* ── Accordion FAQ ── */
+.faq-wrap {
+  max-width: 780px;
+}
+
+.faq-list {
+  border-top: 1px solid var(--hairline);
+}
+
+.faq-item {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.faq-item summary {
+  padding: 20px 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-plus {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.faq-item[open] .faq-plus {
+  transform: rotate(45deg);
+  color: var(--signal);
+}
+
+.faq-body {
+  padding: 0 0 22px;
+  font-size: 14.5px;
+  color: var(--muted);
+  line-height: 1.72;
+  max-width: 660px;
+}
+
+.faq-body strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ── Footer ── */
+.footer {
+  border-top: 1px solid var(--hairline);
+  padding: 36px 0 48px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.footer-links a {
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: var(--ink);
+}
+
+.footer-mono {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* ── Toast ── */
 .toast {
-  position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(16px);
-  background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:999px;
-  font-size:13px; font-weight:700; opacity:0; pointer-events:none; z-index:90;
-  transition:opacity .2s, transform .2s; max-width:calc(100vw - 32px); text-align:center;
-  box-shadow:0 6px 18px rgba(0,0,0,.22);
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(14px);
+  background: var(--ink);
+  color: var(--canvas);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 90;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  white-space: nowrap;
 }
-.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
-@keyframes rise { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
-.rise { opacity:0; }
-.rise.in { animation: rise .5s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .rise, .rise.in { opacity:1; animation:none; } }
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── Responsive ── */
+@media (max-width: 960px) {
+  .hero { padding: 24px 0 40px; }
+  .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+  .steps-grid, .feat-grid, .gear-grid, .proof-grid { grid-template-columns: 1fr; gap: 16px; }
+  .proof-grid { gap: 20px; }
+  .section { padding: 52px 0; }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 10px; margin-bottom: 24px; }
+}
+
+@media (max-width: 560px) {
+  .wrap { padding-left: 18px; padding-right: 18px; }
+  .hero-title { margin-top: 16px; }
+  .hero-pitch { margin-top: 14px; }
+  .hero-cta-row { margin-top: 22px; gap: 12px; }
+  .cockpit { padding: 14px 16px; }
+  .cockpit-head { padding-bottom: 10px; }
+  .cockpit-body { grid-template-columns: 1fr; gap: 10px; padding: 10px 0 12px; min-height: auto; }
+  .mascot-frame { width: 144px; height: 144px; }
+  .mascot-stage { width: 138px; height: 138px; }
+  .voice-feed { gap: 8px; }
+  .voice-msg { padding: 10px 12px; }
+  .btn-primary { width: 100%; }
+  .perm-list li { flex-direction: column; gap: 2px; }
+  .perm-list span { text-align: left; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .pulse-dot::after { display: none; }
+}
 </style>
-<noscript><style>.rise{opacity:1}</style></noscript>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <a class="back-link" href="https://ssocool.app">← 쏘쿨 홈으로</a>
-    <div class="mood-bar" role="group" aria-label="화면 테마 선택">
-      <button type="button" class="chip mood-chip" data-mood="" onclick="setMood('')">기본</button>
-      <button type="button" class="chip mood-chip" data-mood="dawn" onclick="setMood('dawn')">다크</button>
-      <button type="button" class="chip mood-chip" data-mood="vivid" onclick="setMood('vivid')">비비드</button>
+
+<header class="topnav">
+  <div class="wrap topnav-inner">
+    <div class="nav-brand">
+      <a class="nav-back" href="https://ssocool.app">← 쏘쿨</a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a class="wordmark" href="#top" aria-label="치타 홈">
+        <span class="wordmark-dot" aria-hidden="true"></span>
+        <span>치타</span>
+      </a>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="theme-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="라이트 또는 다크 테마 전환">
+        <span id="theme-label">다크</span>
+      </button>
+      <a class="nav-gh" href="https://github.com/cliphijack/chita" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </div>
 </header>
 
-<main>
+<main id="top">
   <!-- Hero -->
-  <section class="hero rise in">
-    <div class="hero-badges">
-      <span class="chip prep">공개 배포 준비중</span>
-      <span class="dim">쏘쿨 — AI를 내 편으로 세팅하는 놀이터</span>
-    </div>
-    <h1>말만 하면 움직이는 내 폰 AI 비서, <span class="accent">치타</span> 무료 세팅</h1>
-    <p class="hero-pitch">
-      운전 중·이동 중에도 화면 안 보고 말로만 일 시키는 안드로이드 음성 비서입니다.<br>
-      개발사 서버나 구독료 없이, <b>내 PC 서버 + 본인 API 키(BYOK)</b>로 무료 연결할 수 있게 공개 배포판을 다듬고 있습니다.
-    </p>
-    <div class="hero-actions">
-      <a class="btn accent-fill" href="#setup">3단계 세팅 미리 보기 ↓</a>
-      <a class="btn ghost" href="https://www.youtube.com/@ssocoolapp" target="_blank" rel="noopener">▶ @ssocoolapp 유튜브에서 시연 보기</a>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="status-pill">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          AGPL-3.0 오픈소스 · 공개 릴리즈 준비중
+        </span>
+
+        <h1 class="hero-title">
+          양손 묶인 시간,
+          <span class="line-accent">AI 핸즈프리로.</span>
+        </h1>
+
+        <p class="hero-pitch">
+          폰을 들지 않고, 키보드도 안 치고, AI 안경도 없이.<br>
+          <strong>지금 쓰는 안드로이드 폰만으로.</strong>
+        </p>
+
+        <div class="hero-cta-row">
+          <a class="btn-primary" href="https://github.com/cliphijack/chita" target="_blank" rel="noopener">
+            GitHub에서 코드 보기
+          </a>
+          <a class="link-subtle" href="#setup">설치 흐름 보기 ↓</a>
+        </div>
+      </div>
+
+      <!-- Signature Centerpiece: Dark-Anodized Cheetah Cockpit Stage -->
+      <aside class="cockpit" aria-label="치타 핸즈프리 음성 비서 시연 화면">
+        <div class="cockpit-head">
+          <div class="cockpit-id">
+            <span class="cockpit-led" id="cockpit-led" aria-hidden="true"></span>
+            <span>CHITA OVERLAY · BT SCO</span>
+          </div>
+          <span class="cockpit-state-badge" id="cockpit-state">LISTEN</span>
+        </div>
+
+        <div class="cockpit-body">
+          <div class="mascot-frame">
+            <div class="mascot-halo" aria-hidden="true"></div>
+            <div class="mascot-stage" id="mascot-stage" data-state="listen">
+              <svg class="mascot-svg" viewBox="22 10 272 282" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="치타 마스코트">
+                <defs>
+                  <radialGradient id="furHead" cx="38%" cy="30%" r="72%">
+                    <stop offset="0%" stop-color="#ffd06b"/>
+                    <stop offset="52%" stop-color="#fba82d"/>
+                    <stop offset="88%" stop-color="#e38216"/>
+                    <stop offset="100%" stop-color="#c4650c"/>
+                  </radialGradient>
+                  <linearGradient id="furBody" x1="20%" y1="0%" x2="88%" y2="100%">
+                    <stop offset="0%" stop-color="#ffc34d"/>
+                    <stop offset="55%" stop-color="#f2991f"/>
+                    <stop offset="100%" stop-color="#c76a10"/>
+                  </linearGradient>
+                  <linearGradient id="furBack" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f5a62f"/>
+                    <stop offset="100%" stop-color="#b95f0d"/>
+                  </linearGradient>
+                  <linearGradient id="furTail" x1="15%" y1="10%" x2="90%" y2="90%">
+                    <stop offset="0%" stop-color="#ffc552"/>
+                    <stop offset="65%" stop-color="#ec8f19"/>
+                    <stop offset="100%" stop-color="#be620b"/>
+                  </linearGradient>
+                  <linearGradient id="furArm" x1="30%" y1="0%" x2="70%" y2="100%">
+                    <stop offset="0%" stop-color="#ffcb63"/>
+                    <stop offset="62%" stop-color="#f59e24"/>
+                    <stop offset="100%" stop-color="#cb6d10"/>
+                  </linearGradient>
+                  <radialGradient id="creamMuzzle" cx="42%" cy="32%" r="72%">
+                    <stop offset="0%" stop-color="#fff6de"/>
+                    <stop offset="68%" stop-color="#f3dfc0"/>
+                    <stop offset="100%" stop-color="#d6bc98"/>
+                  </radialGradient>
+                  <linearGradient id="creamPaw" x1="30%" y1="0%" x2="75%" y2="100%">
+                    <stop offset="0%" stop-color="#fff3d6"/>
+                    <stop offset="65%" stop-color="#edd5b0"/>
+                    <stop offset="100%" stop-color="#cbb089"/>
+                  </linearGradient>
+                  <linearGradient id="creamEar" x1="25%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#ffecc7"/>
+                    <stop offset="100%" stop-color="#ccb18c"/>
+                  </linearGradient>
+                  <linearGradient id="charcoal" x1="20%" y1="10%" x2="80%" y2="95%">
+                    <stop offset="0%" stop-color="#3a3d45"/>
+                    <stop offset="55%" stop-color="#1f2127"/>
+                    <stop offset="100%" stop-color="#121418"/>
+                  </linearGradient>
+                  <linearGradient id="accGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                    <stop offset="0%" class="acc-top"/>
+                    <stop offset="55%" class="acc-mid"/>
+                    <stop offset="100%" class="acc-lo"/>
+                  </linearGradient>
+                  <linearGradient id="accSide" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" class="acc-mid"/>
+                    <stop offset="100%" class="acc-dark"/>
+                  </linearGradient>
+                  <linearGradient id="accBand" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" class="acc-top"/>
+                    <stop offset="60%" class="acc-mid"/>
+                    <stop offset="100%" class="acc-lo"/>
+                  </linearGradient>
+                  <linearGradient id="kbTop" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3d4d7a"/>
+                    <stop offset="100%" stop-color="#273255"/>
+                  </linearGradient>
+                  <linearGradient id="kbFront" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#2b375d"/>
+                    <stop offset="100%" stop-color="#192038"/>
+                  </linearGradient>
+                </defs>
+
+                <circle class="ring acc-stroke" cx="162" cy="118" r="88" fill="none" stroke-width="3.2"/>
+                <circle class="ring r2 acc-stroke" cx="162" cy="118" r="88" fill="none" stroke-width="2"/>
+                <ellipse cx="164" cy="276" rx="108" ry="14" fill="#000" opacity="0.4"/>
+
+                <g class="spark-grp">
+                  <path class="sp acc-hi" d="M68 62 l4 10 10 4 -10 4 -4 10 -4-10 -10-4 10-4z"/>
+                  <path class="sp s2 acc-fill" d="M254 52 l3.5 8 8 3.5 -8 3.5 -3.5 8 -3.5-8 -8-3.5 8-3.5z"/>
+                  <circle class="sp s3 acc-hi" cx="104" cy="34" r="5"/>
+                  <circle class="sp s2 acc-fill" cx="222" cy="28" r="4"/>
+                </g>
+
+                <g class="think-grp">
+                  <circle class="orb o1 acc-hi" cx="228" cy="36" r="5.5"/>
+                  <circle class="orb o2 acc-fill" cx="246" cy="26" r="7"/>
+                  <circle class="orb o3 acc-hi" cx="266" cy="18" r="4.5"/>
+                </g>
+
+                <g class="hero-m">
+                  <g class="tail-grp">
+                    <path d="M98 228 C58 242, 34 218, 42 184 C47 162, 69 156, 80 170 C87 179, 80 191, 71 190" fill="none" stroke="url(#furTail)" stroke-width="24" stroke-linecap="round"/>
+                    <path d="M51 174 C57 164, 69 163, 75 170" fill="none" stroke="#ffd885" stroke-width="4.5" stroke-linecap="round" opacity="0.46"/>
+                    <ellipse cx="45" cy="188" rx="5.8" ry="7.8" transform="rotate(-14 45 188)" fill="#1d1e23"/>
+                    <ellipse cx="64" cy="167" rx="6.8" ry="5.2" transform="rotate(10 64 167)" fill="#1d1e23"/>
+                    <ellipse cx="52" cy="217" rx="7.6" ry="5.8" transform="rotate(24 52 217)" fill="#1d1e23"/>
+                    <ellipse cx="78" cy="230" rx="6.2" ry="4.8" transform="rotate(-8 78 230)" fill="#1d1e23"/>
+                  </g>
+
+                  <g>
+                    <path d="M109 138 C98 164, 88 212, 96 244 C106 258, 176 258, 198 238 C210 218, 209 170, 191 140 Z" fill="url(#furBody)"/>
+                    <ellipse cx="107" cy="169" rx="9.5" ry="6.4" transform="rotate(-48 107 169)" fill="#1d1e23"/>
+                    <ellipse cx="96" cy="197" rx="5.2" ry="8.5" transform="rotate(6 96 197)" fill="#1d1e23"/>
+                    <path d="M138 166 C134 198, 138 228, 152 238 C168 238, 180 220, 179 194 C178 176, 172 164, 158 164 Z" fill="url(#creamMuzzle)"/>
+                  </g>
+
+                  <g>
+                    <path d="M98 196 C78 206, 70 236, 82 256 C94 270, 126 268, 134 250 C140 232, 132 204, 114 194 Z" fill="url(#furBack)"/>
+                    <ellipse cx="95" cy="222" rx="7.2" ry="9.5" transform="rotate(18 95 222)" fill="#1d1e23"/>
+                    <path d="M77 254 C76 239, 91 232, 108 236 C122 240, 127 254, 121 264 C112 271, 84 269, 77 254 Z" fill="url(#creamPaw)"/>
+                    <path d="M93 243 C93 252, 92 258, 91 264" fill="none" stroke="#1f2127" stroke-width="2.9" stroke-linecap="round"/>
+                    <path d="M107 244 C107 252, 107 259, 106 264" fill="none" stroke="#1f2127" stroke-width="2.9" stroke-linecap="round"/>
+                  </g>
+
+                  <g transform="translate(0, 2)">
+                    <ellipse cx="144" cy="272" rx="10" ry="6" fill="#13192c"/>
+                    <ellipse cx="238" cy="278" rx="9" ry="5.5" fill="#111626"/>
+                    <path d="M119 230 C116 244, 116 258, 124 264 C144 274, 212 282, 232 279 C244 276, 257 265, 260 250 L256 218 Z" fill="url(#kbFront)"/>
+                    <path d="M122 224 C126 212, 138 205, 152 204 L236 205 C249 206, 258 214, 257 224 C255 234, 244 252, 234 257 C216 264, 146 259, 128 248 C119 242, 119 232, 122 224 Z" fill="url(#kbTop)" stroke="#4f6396" stroke-width="1"/>
+                    <path d="M132 223 L242 223 L236 247 L134 244 Z" fill="#161d34" opacity="0.55"/>
+
+                    <g transform="translate(133, 211) rotate(2.6)">
+                      <g class="key-cap k1"><rect x="0" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="0" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k2"><rect x="14.2" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="14.2" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k3"><rect x="28.4" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="28.4" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k4"><rect x="42.6" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="42.6" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k5"><rect x="56.8" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="56.8" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k6"><rect x="71" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="71" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k7"><rect x="85.2" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="85.2" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap k8"><rect x="99.4" y="3" width="12.5" height="19" rx="3" fill="url(#accSide)"/><rect x="99.4" y="0" width="12.5" height="16.5" rx="3" fill="url(#accGrad)"/></g>
+                      <g class="key-cap kb1"><rect x="29" y="25" width="15" height="16" rx="3.2" fill="url(#accSide)"/><rect x="29" y="22" width="15" height="13.5" rx="3.2" fill="url(#accGrad)"/></g>
+                      <g class="key-cap kb2"><rect x="46.5" y="25" width="15" height="16" rx="3.2" fill="url(#accSide)"/><rect x="46.5" y="22" width="15" height="13.5" rx="3.2" fill="url(#accGrad)"/></g>
+                      <g class="key-cap kb3"><rect x="64" y="25" width="15" height="16" rx="3.2" fill="url(#accSide)"/><rect x="64" y="22" width="15" height="13.5" rx="3.2" fill="url(#accGrad)"/></g>
+                      <g class="key-cap kb4"><rect x="81.5" y="25" width="15" height="16" rx="3.2" fill="url(#accSide)"/><rect x="81.5" y="22" width="15" height="13.5" rx="3.2" fill="url(#accGrad)"/></g>
+                    </g>
+                  </g>
+
+                  <g class="arm-r">
+                    <path d="M186 156 C207 154, 228 170, 230 194 C230 204, 208 210, 194 200 C188 186, 183 170, 186 156 Z" fill="url(#furArm)"/>
+                    <path d="M192 198 C192 182, 202 172, 218 174 C232 176, 237 188, 233 200 C226 210, 202 210, 192 198 Z" fill="url(#creamPaw)"/>
+                    <path d="M206 187 C206 195, 206 200, 204 205" fill="none" stroke="#1f2127" stroke-width="2.7" stroke-linecap="round"/>
+                    <path d="M219 187 C220 195, 220 200, 218 204" fill="none" stroke="#1f2127" stroke-width="2.7" stroke-linecap="round"/>
+                  </g>
+
+                  <g class="arm-l">
+                    <path d="M114 154 C132 148, 160 162, 168 190 C170 202, 146 214, 130 206 C114 196, 102 176, 114 154 Z" fill="url(#furArm)"/>
+                    <ellipse cx="122" cy="174" rx="4.2" ry="5.5" transform="rotate(-12 122 174)" fill="#1d1e23"/>
+                    <path d="M126 203 C124 186, 138 174, 155 176 C170 178, 177 191, 172 205 C163 215, 136 215, 126 203 Z" fill="url(#creamPaw)"/>
+                    <path d="M143 190 C143 198, 142 205, 140 210" fill="none" stroke="#1f2127" stroke-width="2.9" stroke-linecap="round"/>
+                    <path d="M157 190 C158 198, 157 205, 156 210" fill="none" stroke="#1f2127" stroke-width="2.9" stroke-linecap="round"/>
+                  </g>
+
+                  <g class="tick-l" fill="none" stroke="#fff6e0" stroke-width="2.8" stroke-linecap="round">
+                    <path d="M108 195 Q113 202 119 205"/>
+                    <path d="M101 201 Q107 209 114 212"/>
+                  </g>
+                  <g class="tick-r" fill="none" stroke="#fff6e0" stroke-width="2.8" stroke-linecap="round">
+                    <path d="M242 172 Q251 177 254 185"/>
+                    <path d="M249 167 Q259 173 262 183"/>
+                  </g>
+
+                  <g transform="translate(166, 161) rotate(-3)">
+                    <path d="M-28 -11 C-29 -17, -18 -17, -5 -6 L-5 7 C-18 16, -29 14, -29 7 Z" fill="url(#accGrad)"/>
+                    <path d="M-19 -5 L-6 1" stroke="rgba(0,0,0,0.2)" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M27 -11 C28 -17, 17 -17, 4 -6 L4 7 C17 16, 28 14, 28 7 Z" fill="url(#accGrad)"/>
+                    <path d="M18 -5 L5 1" stroke="rgba(0,0,0,0.2)" stroke-width="2" stroke-linecap="round"/>
+                    <rect x="-8" y="-8.5" width="16" height="17" rx="6" fill="url(#accGrad)" stroke="rgba(0,0,0,0.16)" stroke-width="1"/>
+                  </g>
+
+                  <g class="head-grp">
+                    <g class="ear-l">
+                      <path d="M88 86 C76 58, 83 34, 106 34 C126 34, 141 48, 139 62 Z" fill="url(#charcoal)"/>
+                      <path d="M96 79 C88 59, 94 44, 109 45 C121 46, 129 55, 127 65 Z" fill="url(#creamEar)"/>
+                    </g>
+                    <g class="ear-r" transform="translate(3, -5)">
+                      <path d="M180 56 C192 31, 216 26, 228 43 C236 56, 232 77, 218 88 Z" fill="url(#charcoal)"/>
+                      <path d="M191 58 C201 41, 215 39, 221 50 C225 58, 222 71, 214 78 Z" fill="url(#creamEar)"/>
+                    </g>
+
+                    <path d="M158 37 C198 37, 232 62, 233 98 C234 128, 212 153, 178 156 C140 160, 96 146, 86 119 C78 97, 86 80, 98 67 C112 50, 132 37, 158 37 Z" fill="url(#furHead)"/>
+                    <ellipse cx="136" cy="64" rx="28" ry="12" transform="rotate(-18 136 64)" fill="#ffe9ad" opacity="0.26"/>
+                    <ellipse cx="159" cy="53" rx="12" ry="6.2" transform="rotate(-5 159 53)" fill="#1d1f24"/>
+                    <ellipse cx="187" cy="63" rx="6.8" ry="7.4" transform="rotate(14 187 63)" fill="#1d1f24"/>
+                    <ellipse cx="164" cy="75" rx="6.2" ry="7" transform="rotate(-8 164 75)" fill="#1d1f24"/>
+                    <ellipse cx="95" cy="111" rx="5.2" ry="6.6" transform="rotate(18 95 111)" fill="#1d1f24"/>
+                    <ellipse cx="112" cy="127" rx="7.6" ry="7.2" transform="rotate(-14 112 127)" fill="#1d1f24"/>
+
+                    <path d="M138 118 C144 106, 176 101, 200 112 C214 119, 216 135, 204 146 C188 156, 152 156, 141 142 C136 135, 135 125, 138 118 Z" fill="url(#creamMuzzle)"/>
+                    <path d="M134 108 C129 124, 131 139, 137 151" fill="none" stroke="#18191e" stroke-width="6.8" stroke-linecap="round"/>
+                    <path d="M210 105 C215 120, 213 136, 208 148" fill="none" stroke="#18191e" stroke-width="6" stroke-linecap="round"/>
+
+                    <g class="eye-normal">
+                      <g class="eye-l-blink">
+                        <path d="M111 91 C124 94, 140 99, 149 109 C145 122, 130 124, 118 116 C113 111, 111 101, 111 91 Z" fill="#fffaf0" stroke="#181a1f" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M107 87 C124 90, 142 97, 152 108" fill="none" stroke="#181a1f" stroke-width="6" stroke-linecap="round"/>
+                        <g class="pupil">
+                          <ellipse cx="131" cy="107" rx="8.8" ry="10.8" fill="#181a1f"/>
+                          <circle cx="127.5" cy="102" r="3.4" fill="#fff"/>
+                          <circle cx="134.5" cy="111" r="1.4" fill="#fff" opacity="0.65"/>
+                        </g>
+                      </g>
+                      <g class="eye-r-blink">
+                        <path d="M216 90 C205 94, 192 99, 185 109 C188 121, 201 122, 211 114 C215 108, 216 99, 216 90 Z" fill="#fffaf0" stroke="#181a1f" stroke-width="3.2" stroke-linejoin="round"/>
+                        <path d="M219 86 C205 90, 191 96, 183 108" fill="none" stroke="#181a1f" stroke-width="5.6" stroke-linecap="round"/>
+                        <g class="pupil">
+                          <ellipse cx="201" cy="106" rx="7.6" ry="9.8" fill="#181a1f"/>
+                          <circle cx="198" cy="101.5" r="3" fill="#fff"/>
+                        </g>
+                      </g>
+                    </g>
+
+                    <g class="eye-happy" fill="none" stroke="#181a1f" stroke-width="5" stroke-linecap="round">
+                      <path d="M116 112 Q130 96 146 112"/>
+                      <path d="M188 112 Q200 97 212 112"/>
+                    </g>
+
+                    <path d="M162 119 C171 115, 184 115, 191 120 C192 125, 183 132, 177 132 C171 132, 161 125, 162 119 Z" fill="url(#charcoal)"/>
+                    <ellipse cx="174" cy="120.5" rx="4.5" ry="2" fill="#6b7280" opacity="0.55"/>
+                    <path d="M177 131 L177 136 M161 135 C166 141, 174 140, 177 136 C181 140, 189 140, 193 134" fill="none" stroke="#1b1c22" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <path d="M144 40 C186 28, 228 50, 235 97" fill="none" stroke="url(#accBand)" stroke-width="9.5" stroke-linecap="round"/>
+                    <path d="M159 38 C192 33, 221 50, 229 82" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity="0.35"/>
+                    <ellipse cx="235" cy="103" rx="11.5" ry="18.5" transform="rotate(-8 235 103)" fill="url(#accGrad)"/>
+                    <ellipse cx="232" cy="100" rx="4" ry="10" transform="rotate(-8 232 100)" fill="#fff" opacity="0.22"/>
+                    <path d="M233 118 C227 135, 212 141, 196 140" fill="none" stroke="url(#accBand)" stroke-width="5.6" stroke-linecap="round"/>
+                    <ellipse cx="195" cy="140" rx="9.5" ry="7.8" transform="rotate(-12 195 140)" fill="url(#charcoal)"/>
+                    <ellipse cx="192" cy="137.5" rx="3.4" ry="1.8" transform="rotate(-12 192 137.5)" fill="#6b7280" opacity="0.5"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="voice-feed" aria-live="polite">
+            <div class="voice-msg" id="msg-user">
+              <div class="voice-role">
+                <span>OWNER · VOICE</span>
+                <span class="wave-bars active" id="wave-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+              </div>
+              <div class="voice-text" id="text-user">“카톡에 점심 먹었냐고 보내줘”</div>
+            </div>
+
+            <div class="voice-msg is-reply" id="msg-reply">
+              <div class="voice-role">
+                <span>CHITA · ORCA</span>
+                <span id="reply-tag">DONE</span>
+              </div>
+              <div class="voice-text" id="text-reply">전송 완료 · 말풍선 확인</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cockpit-foot">
+          <span>Android + PC · Orca 위에서 실행</span>
+          <div class="cockpit-switch" aria-label="시연 시나리오 전환">
+            <button type="button" class="cockpit-dot-btn active" id="sc-0" onclick="pickScenario(0)" aria-label="첫 번째 음성 시연 보기"></button>
+            <button type="button" class="cockpit-dot-btn" id="sc-1" onclick="pickScenario(1)" aria-label="두 번째 음성 시연 보기"></button>
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 
-  <!-- 3-Step Setup -->
-  <section id="setup" style="margin-top:32px">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
-      <h2 style="margin:0">치타 세팅 3단계</h2>
-      <span class="stamp done">BYOK</span>
+  <!-- Proof Strip -->
+  <section class="proof-strip" aria-label="핵심 구조">
+    <div class="wrap proof-grid">
+      <div class="proof-item">
+        <div class="proof-label">Orca 필수</div>
+        <p class="proof-desc">내 PC의 Orca 위에서 직접 실행, 개발자 서버 미경유</p>
+      </div>
+      <div class="proof-item">
+        <div class="proof-label">BYOK 투명성</div>
+        <p class="proof-desc">본인 STT 키(예: ElevenLabs Scribe v2)로 직접 전송</p>
+      </div>
+      <div class="proof-item">
+        <div class="proof-label">AGPL-3.0</div>
+        <p class="proof-desc">PR로 함께 개선, 무단 서비스화 방지</p>
+      </div>
     </div>
-    <p class="dim" style="margin-top:4px">개발자 서버를 거치지 않고, 내 PC의 <b>Orca</b>와 내가 설정한 키의 STT API(예: ElevenLabs Scribe v2)로만 음성을 전송합니다.</p>
-
-    <!-- STEP 1 -->
-    <article class="card rise">
-      <div class="step-head">
-        <span class="step-tag">STEP 1</span>
-        <span class="chip">내 PC / Orca 필수</span>
-      </div>
-      <div class="step-title">Tailscale + Orca + 본인 AI 키(BYOK)로 브릿지 켜기</div>
-      <p class="step-desc">
-        치타는 개발자 서버를 거치지 않고 내 PC의 <b>Orca</b> 위에서 동작합니다. 내 PC와 폰을 <b>Tailscale</b>로 묶은 뒤, PC에서 <b>Orca</b>를 실행하고 내가 가진 STT API 키(BYOK, 예: ElevenLabs Scribe v2)를 브릿지 서버(<code>:8798</code>)에 설정하면 끝입니다.
-      </p>
-
-      <div class="code-box">
-        <div class="dim" style="margin-bottom:4px;font-weight:700">앱에 입력할 내 서버 주소 형식 (플레이스홀더)</div>
-        <pre id="server-addr">http://&lt;내-PC-Tailscale-IP&gt;:8798</pre>
-        <div class="code-actions">
-          <button type="button" class="btn ghost sm inline" onclick="copyText('server-addr', '서버 주소 형식을 복사했습니다.')">주소 형식 복사</button>
-        </div>
-      </div>
-
-      <ul class="checklist" aria-label="STEP 1 준비 체크리스트">
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>내 PC에 Tailscale 및 핵심 런타임 <b>Orca</b> 설치·실행 완료</span></label></li>
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>본인 STT·AI API 키(BYOK, 예: ElevenLabs Scribe v2) 환경변수 설정 완료</span></label></li>
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>치타 브릿지 서버 실행 (포트 <code>8798</code> 대기 확인)</span></label></li>
-      </ul>
-    </article>
-
-    <!-- STEP 2 -->
-    <article class="card rise">
-      <div class="step-head">
-        <span class="step-tag">STEP 2</span>
-        <span class="chip prep">APK 공개 준비중</span>
-      </div>
-      <div class="step-title">안드로이드 치타 앱 설치 &amp; 핵심 권한 3가지</div>
-      <p class="step-desc">
-        안드로이드 폰에도 Tailscale을 켠 뒤 치타 APK를 설치합니다. 주행·이동 중 끊기지 않으려면 아래 <b>3가지 권한</b>이 꼭 필요합니다.
-      </p>
-
-      <div style="margin-top:14px">
-        <button type="button" class="btn muted" onclick="showToast('공개용 APK 배포 링크를 준비 중입니다. @ssocoolapp 채널에서 가장 먼저 안내합니다.')">
-          APK 공개 링크 준비중 (배포 전)
-        </button>
-      </div>
-
-      <ul class="checklist" aria-label="STEP 2 핵심 권한 체크리스트">
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span><b>마이크 권한 허용</b> — 이어셋·대기 상태에서 음성 입력 수신</span></label></li>
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span><b>근처 기기(블루투스) 허용</b> — 한쪽 이어셋·차량 오디오 연결</span></label></li>
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span><b>배터리 최적화 예외(제한 없음)</b> — 화면 꺼진 뒤에도 백그라운드 유지</span></label></li>
-      </ul>
-    </article>
-
-    <!-- STEP 3 -->
-    <article class="card rise">
-      <div class="step-head">
-        <span class="step-tag">STEP 3 (선택)</span>
-        <span class="chip">오픈소스 연동</span>
-      </div>
-      <div class="step-title">DroidPod으로 내 폰 앱까지 조작하기</div>
-      <p class="step-desc">
-        음성으로 AI와 대화하는 데서 한 발 더 나가, 내 안드로이드 앱 화면을 직접 조작하게 만들고 싶다면 오픈소스 <b>DroidPod</b>을 함께 붙일 수 있습니다.
-      </p>
-      <div style="margin-top:12px">
-        <a class="btn ghost sm" href="https://github.com/HyunSeob/droidpod" target="_blank" rel="noopener">
-          GitHub에서 DroidPod 공식 저장소 보기 ↗
-        </a>
-      </div>
-      <div class="notice">
-        <b>보호 앱 주의사항:</b> 금융·결제·패스·보안 폴더 등 OS가 보호하는 앱은 접근성/화면 제어 권한이 차단되거나 화면이 가려집니다. 운전 중에는 화면 조작 결과 확인이 위험할 수 있으니 꼭 정차 후 또는 음성 확인 가능한 작업에만 사용하세요.
-      </div>
-    </article>
   </section>
 
-  <!-- 실사용 특징 3줄 -->
-  <section style="margin-top:32px" class="rise">
-    <h2>실사용 특징 3줄 요약</h2>
-    <ul class="feat-list">
-      <li class="feat-item">
-        <span class="feat-num">1</span>
-        <div class="feat-body">
-          <b>말투·템포 자가 분석 &amp; 자동 보정</b>
-          <span>말하다 잠시 쉬어도 중간에 끊기지 않게 서버가 호흡 템포를 스스로 학습·보정합니다. 수동으로 초(sec) 숫자를 맞출 필요가 없습니다.</span>
+  <!-- 3-Step Visual Setup Flow -->
+  <section class="section" id="setup">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">SETUP FLOW</div>
+          <h2 class="section-title">내 PC와 폰을 묶는 3단계</h2>
         </div>
-      </li>
-      <li class="feat-item">
-        <span class="feat-num">2</span>
-        <div class="feat-body">
-          <b>블루투스 이어셋 &amp; 화면 꺼짐 절전</b>
-          <span>블루투스 이어셋 마이크와 바로 맞물리며, 폰 화면을 끄고 주머니나 거치대에 둔 상태에서도 절전 모드로 안정적으로 대기합니다.</span>
-        </div>
-      </li>
-      <li class="feat-item">
-        <span class="feat-num">3</span>
-        <div class="feat-body">
-          <b>노이즈 제거 + 고유명사 단어장(<code>keyterms</code>)</b>
-          <span>주행 소음과 배경 잡음을 걸러내고, 내 작업명·인명·줄임말을 <code>keyterms</code> 단어장에 등록해 오타를 줄입니다.</span>
-        </div>
-      </li>
-    </ul>
+        <p class="section-sub">중계 서버 없이 Tailscale 사설망으로 내 PC의 Orca와 폰을 직통 연결합니다.</p>
+      </div>
+
+      <div class="steps-grid">
+        <!-- 01 -->
+        <article class="step-panel">
+          <div class="step-top">
+            <span class="step-num">01</span>
+            <span class="meta-pill">Orca · Tailscale</span>
+          </div>
+          <h3 class="step-heading">PC 연결</h3>
+          <p class="step-copy">
+            PC에 Tailscale과 Orca를 켠 뒤 치타 저장소를 내려받아 본인 STT·AI 키(<code>.env</code>)를 넣고 브릿지(<code>:8798</code>)를 실행합니다.
+          </p>
+          <div class="code-panel">
+            <div class="code-panel-head">
+              <span class="code-panel-label">TERMINAL</span>
+              <button type="button" class="copy-btn" onclick="copyCmd()">복사</button>
+            </div>
+            <pre id="setup-cmd">git clone https://github.com/cliphijack/chita
+cd chita &amp;&amp; cp .env.example .env
+python mobile_bridge.py</pre>
+            <div class="code-endpoint">앱 주소: http://&lt;내-PC-Tailscale-IP&gt;:8798</div>
+          </div>
+        </article>
+
+        <!-- 02 -->
+        <article class="step-panel">
+          <div class="step-top">
+            <span class="step-num">02</span>
+            <span class="meta-pill">릴리즈 서명본 준비중</span>
+          </div>
+          <h3 class="step-heading">안드로이드 설치</h3>
+          <p class="step-copy">
+            현재 저장소의 Android 소스로 빌드하거나 공개 예정인 치타 APK를 설치합니다. 화면이 꺼져도 끊기지 않으려면 3가지 권한이 필요합니다.
+          </p>
+          <ul class="perm-list">
+            <li><strong>마이크</strong><span>이어셋·대기 음성 수신</span></li>
+            <li><strong>블루투스</strong><span>한쪽 이어셋·차량 오디오</span></li>
+            <li><strong>배터리 제한 없음</strong><span>화면 꺼짐 백그라운드 유지</span></li>
+          </ul>
+        </article>
+
+        <!-- 03 -->
+        <article class="step-panel">
+          <div class="step-top">
+            <span class="step-num">03</span>
+            <span class="meta-pill">선택 확장</span>
+          </div>
+          <h3 class="step-heading">DroidPod 연동</h3>
+          <p class="step-copy">
+            음성 응답을 넘어 실제 안드로이드 앱 화면 조작까지 맡기려면 오픈소스 DroidPod을 함께 붙일 수 있습니다.
+          </p>
+          <div class="step-ext-actions">
+            <a class="ext-link" href="https://github.com/HyunSeob/droidpod" target="_blank" rel="noopener">
+              <span>HyunSeob/droidpod 보기</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <p class="step-caution">금융·결제·패스 등 OS가 보호하는 앱은 화면 제어가 차단됩니다. 주행 중엔 정차 후 사용하세요.</p>
+          </div>
+        </article>
+      </div>
+    </div>
   </section>
 
-  <!-- 추천 실사용 장비 -->
-  <section style="margin-top:32px" class="rise">
-    <h2>추천 실사용 장비</h2>
-    <div class="disclosure" role="note">
-      이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-    </div>
-
-    <div class="card gear-card">
-      <div class="gear-top">
-        <div class="gear-name">1. 한쪽 / 클립형 블루투스 이어셋</div>
-        <span class="chip prep">실사용 테스트 예정</span>
+  <!-- Real Feature Breakdown -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">ARCHITECTURE</div>
+          <h2 class="section-title">실사용에서 다듬은 것들</h2>
+        </div>
+        <p class="section-sub">단순 STT 연결이 아니라, 운전·이동 중 끊기지 않게 직접 부딪히며 고친 동작입니다.</p>
       </div>
-      <p class="gear-note">예: <b>브리츠 BZ-QR3</b> — 귀를 완전히 막지 않아 운전·보행 중 주변 소리를 들으면서 치타에게 말 걸기 좋은 클립형 폼팩터 후보입니다.</p>
-      <a class="gear-link" href="#gear-placeholder" onclick="event.preventDefault();showToast('장비 실사용 테스트 후 제휴 링크가 연결될 예정입니다.')">
-        <span>추천 제품 보기 (브리츠 BZ-QR3 등)</span>
-        <span class="chip">링크 준비중</span>
-      </a>
-    </div>
 
-    <div class="card gear-card">
-      <div class="gear-top">
-        <div class="gear-name">2. 차량용 거치대 / 맥세이프</div>
-        <span class="chip prep">슬롯 준비중</span>
-      </div>
-      <p class="gear-note">운전 중 시야를 가리지 않는 위치에 폰을 고정해 두면, 블루투스 연결 상태와 치타 응답 말풍선을 안전하게 보조 확인할 수 있습니다.</p>
-      <a class="gear-link" href="#gear-placeholder" onclick="event.preventDefault();showToast('차량용 거치대 추천 링크는 준비중입니다.')">
-        <span>차량용 거치대 추천</span>
-        <span class="chip">링크 준비중</span>
-      </a>
-    </div>
+      <div class="feat-grid">
+        <div class="feat-col">
+          <span class="feat-kicker">CALIBRATION</span>
+          <h3>자가 보정(<code>VoiceAutoCalibrator</code>)</h3>
+          <p>말하다 잠시 숨을 고르는 습관까지 일간 + 7일 주간 가중치로 학습해 무음 대기시간을 자동으로 맞춥니다.</p>
+        </div>
 
-    <div class="card gear-card">
-      <div class="gear-top">
-        <div class="gear-name">3. 홈 서버 / 저전력 미니 PC (옵션)</div>
-        <span class="chip prep">슬롯 준비중</span>
+        <div class="feat-col">
+          <span class="feat-kicker">HANDS-FREE</span>
+          <h3>핸즈프리 최적화</h3>
+          <p>블루투스 이어셋 마이크 라우팅과 화면 꺼짐 절전 대기를 지원하며, 필요할 때 원격 일시정지로 바로 멈춥니다.</p>
+        </div>
+
+        <div class="feat-col">
+          <span class="feat-kicker">HONEST STATUS</span>
+          <h3>솔직한 현재 한계</h3>
+          <p>차 안 노면 소음 환각을 줄이는 <code>keyterms</code> 필터를 계속 개선 중이며, 릴리즈 서명 APK와 PC <code>.exe</code> 설치본을 준비하고 있습니다.</p>
+        </div>
       </div>
-      <p class="gear-note">메인 데스크톱을 24시간 켜두기 부담스러울 때, 브릿지 서버를 상시 띄워 두는 용도의 초소형 미니 PC 구성입니다.</p>
-      <a class="gear-link" href="#gear-placeholder" onclick="event.preventDefault();showToast('홈 서버용 미니 PC 추천 링크는 준비중입니다.')">
-        <span>미니 PC 추천 구성</span>
-        <span class="chip">링크 준비중</span>
-      </a>
+    </div>
+  </section>
+
+  <!-- Gear & Coupang Partners Shelf -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">HARDWARE SHELF</div>
+          <h2 class="section-title">함께 쓰기 좋은 장비</h2>
+        </div>
+        <p class="section-sub">실사용 테스트를 거쳐 순차적으로 링크를 연결할 하드웨어 목록입니다.</p>
+      </div>
+
+      <div class="gear-grid">
+        <article class="gear-item">
+          <div class="gear-head">
+            <h3 class="gear-title">브리츠 BZ-QR3</h3>
+            <span class="meta-pill">실사용 테스트 예정</span>
+          </div>
+          <p class="gear-desc">귀를 막지 않는 한쪽/클립형 4마이크 이어셋. 주변 소리를 들으며 치타에게 말 걸기 좋은 폼팩터 후보입니다.</p>
+          <div class="gear-foot">
+            <span>클립형 블루투스 이어셋</span>
+            <span>링크 준비중</span>
+          </div>
+        </article>
+
+        <article class="gear-item">
+          <div class="gear-head">
+            <h3 class="gear-title">차량용 맥세이프 거치대</h3>
+            <span class="meta-pill">준비중</span>
+          </div>
+          <p class="gear-desc">운전 시야를 가리지 않는 자리에 폰을 고정해, 블루투스 상태와 치타 말풍선을 안전하게 보조 확인합니다.</p>
+          <div class="gear-foot">
+            <span>대시보드 · 송풍구 마운트</span>
+            <span>링크 준비중</span>
+          </div>
+        </article>
+
+        <article class="gear-item">
+          <div class="gear-head">
+            <h3 class="gear-title">저전력 미니 PC</h3>
+            <span class="meta-pill">준비중</span>
+          </div>
+          <p class="gear-desc">메인 데스크톱을 24시간 켜두기 부담스러울 때 Orca와 치타 브릿지를 상시 띄워두는 홈 서버용입니다.</p>
+          <div class="gear-foot">
+            <span>상시 Orca 서버용</span>
+            <span>링크 준비중</span>
+          </div>
+        </article>
+      </div>
+
+      <p class="disclosure-line">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
     </div>
   </section>
 
   <!-- FAQ -->
-  <section style="margin-top:32px" class="rise">
-    <h2>자주 묻는 질문</h2>
-    <div class="faq-list">
-      <details class="faq">
-        <summary>Q. 비용이 얼마나 드나요?</summary>
-        <div class="faq-a">
-          치타 앱과 브릿지 서버는 무료로 공개할 예정이며, 월 구독료가 없습니다. 다만 사용자가 직접 연결한 외부 음성인식·AI API 키(BYOK)의 사용량만큼만 각 서비스 제공사에 실비로 청구됩니다.
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">FAQ</div>
+          <h2 class="section-title">자주 묻는 질문</h2>
         </div>
-      </details>
-      <details class="faq">
-        <summary>Q. 내 목소리·데이터가 어디에 가나요?</summary>
-        <div class="faq-a">
-          개발자나 제3자 중계 서버로 가지 않습니다. <b>Tailscale</b> 사설망을 통해 내 안드로이드 폰에서 내 PC 서버로 직접 전달되며, 음성 인식·AI 처리도 내가 입력한 내 API 키 계정으로만 통신합니다.
+      </div>
+
+      <div class="faq-wrap">
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span>비용이 얼마나 드나요?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              치타 앱과 PC 브릿지는 <strong>AGPL-3.0 오픈소스 무료</strong>이며 월 구독료가 없습니다. 본인이 연결한 BYOK 음성인식(STT)·AI API 사용량만큼만 각 제공사에 실비로 과금됩니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>내 음성 데이터는 어디로 가나요?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              개발자 서버를 전혀 거치지 않습니다. 폰에서 Tailscale 사설망을 타고 <strong>본인 PC의 Orca</strong>로 전달된 뒤, 사용자가 직접 설정한 <strong>BYOK STT API</strong>(예: ElevenLabs Scribe v2)로만 전송됩니다.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>아이폰이나 맥에서도 쓸 수 있나요?</span>
+              <span class="faq-plus" aria-hidden="true">+</span>
+            </summary>
+            <div class="faq-body">
+              현재는 <strong>안드로이드 + Windows 소스</strong>가 공개되어 있습니다. macOS 환경과 원클릭 설치본(릴리즈 서명 APK · PC <code>.exe</code>)은 준비 중입니다.
+            </div>
+          </details>
         </div>
-      </details>
-      <details class="faq">
-        <summary>Q. 아이폰(iOS)도 되나요?</summary>
-        <div class="faq-a">
-          <b>현재는 안드로이드 전용입니다.</b> 화면이 꺼진 상태에서의 상시 마이크 대기, 블루투스 오디오 제어, 화면 위 오버레이 구조 때문에 iOS 지원은 아직 계획되어 있지 않습니다.
-        </div>
-      </details>
+      </div>
     </div>
   </section>
-
-  <!-- Footer / CTA -->
-  <section class="foot-cta rise">
-    <a class="btn accent-fill" href="https://www.youtube.com/@ssocoolapp" target="_blank" rel="noopener">
-      ▶ @ssocoolapp 유튜브 영상 보러가기
-    </a>
-    <button type="button" class="btn ghost" onclick="showToast('업데이트 알림 채널(준비중) 오픈 시 유튜브 커뮤니티와 고정 댓글로 안내드립니다.')">
-      🔔 공개 배포 &amp; 업데이트 알림 받기 (준비중)
-    </button>
-  </section>
-
-  <footer class="site-foot">
-    <b>쏘쿨</b> — AI를 내 편으로 세팅하는 놀이터 · ssocool.app<br>
-    이 페이지는 공개 배포 전 미리보기 시안(Draft)입니다.
-  </footer>
 </main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>쏘쿨 · AI를 내 편으로 세팅하는 놀이터</div>
+    <div class="footer-links">
+      <a href="https://www.youtube.com/@ssocoolapp" target="_blank" rel="noopener">YouTube @ssocoolapp ↗</a>
+      <a href="https://github.com/cliphijack/chita" target="_blank" rel="noopener">GitHub ↗</a>
+      <span class="footer-mono">AGPL-3.0</span>
+    </div>
+  </div>
+</footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-function paintMood() {
-  var cur = '';
-  try { cur = localStorage.getItem('ssocool_mood') || ''; } catch (e) {}
-  document.querySelectorAll('.mood-chip').forEach(function (btn) {
-    btn.classList.toggle('on', btn.dataset.mood === cur);
-  });
+function paintThemeBtn() {
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dawn';
+  var lbl = document.getElementById('theme-label');
+  if (lbl) lbl.textContent = isDark ? '라이트' : '다크';
 }
-function setMood(m) {
-  try {
-    if (m) localStorage.setItem('ssocool_mood', m);
-    else localStorage.removeItem('ssocool_mood');
-  } catch (e) {}
-  if (m) document.documentElement.setAttribute('data-theme', m);
-  else document.documentElement.removeAttribute('data-theme');
-  paintMood();
-}
-paintMood();
 
-function toggleCheck(box) {
-  var lbl = box.closest('label');
-  if (lbl) lbl.classList.toggle('checked', box.checked);
+function toggleTheme() {
+  var isDark = document.documentElement.getAttribute('data-theme') === 'dawn';
+  try {
+    if (isDark) localStorage.removeItem('ssocool_mood');
+    else localStorage.setItem('ssocool_mood', 'dawn');
+  } catch (e) {}
+  if (isDark) document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', 'dawn');
+  paintThemeBtn();
 }
+paintThemeBtn();
 
 var toastTimer = null;
 function showToast(msg) {
   var el = document.getElementById('toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
 }
 
-function copyText(id, msg) {
-  var el = document.getElementById(id);
+function copyCmd() {
+  var el = document.getElementById('setup-cmd');
   if (!el) return;
   var txt = el.textContent.trim();
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(txt).then(function () {
-      showToast(msg);
-    }).catch(function () {
-      fallbackCopy(txt, msg);
-    });
+      showToast('설치 명령어를 복사했습니다.');
+    }).catch(function () { fallbackCopy(txt); });
   } else {
-    fallbackCopy(txt, msg);
+    fallbackCopy(txt);
   }
 }
-function fallbackCopy(txt, msg) {
+
+function fallbackCopy(txt) {
   var ta = document.createElement('textarea');
   ta.value = txt;
   ta.style.position = 'fixed';
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
-  try { document.execCommand('copy'); showToast(msg); } catch (e) { showToast('직접 드래그해서 복사해 주세요.'); }
+  try { document.execCommand('copy'); showToast('설치 명령어를 복사했습니다.'); }
+  catch (e) { showToast('직접 드래그해서 복사해 주세요.'); }
   document.body.removeChild(ta);
 }
 
 (function () {
-  var els = document.querySelectorAll('.rise');
-  function revealVisible() {
-    var vh = window.innerHeight || document.documentElement.clientHeight;
-    els.forEach(function (e) {
-      if (e.classList.contains('in')) return;
-      if (e.getBoundingClientRect().top < vh + 40) e.classList.add('in');
-    });
+  var scenarios = [
+    { user: '“카톡에 점심 먹었냐고 보내줘”', reply: '전송 완료 · 말풍선 확인' },
+    { user: '“오늘 매출 보고해줘”', reply: '오늘 0건 · 이상 없음' }
+  ];
+  var stage = document.getElementById('mascot-stage');
+  var led = document.getElementById('cockpit-led');
+  var stateBadge = document.getElementById('cockpit-state');
+  var waveBars = document.getElementById('wave-bars');
+  var msgUser = document.getElementById('msg-user');
+  var msgReply = document.getElementById('msg-reply');
+  var textUser = document.getElementById('text-user');
+  var textReply = document.getElementById('text-reply');
+  var replyTag = document.getElementById('reply-tag');
+  var dots = [document.getElementById('sc-0'), document.getElementById('sc-1')];
+  var colors = { listen: '#4ADE80', think: '#FF7A1A', sent: '#56C2FF', idle: '#86D8B8' };
+  var labels = { listen: 'LISTEN', think: 'ORCA', sent: 'SENT', idle: 'READY' };
+
+  var curIdx = 0;
+  var timers = [];
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clearTimers() {
+    while (timers.length) clearTimeout(timers.pop());
   }
-  if (!('IntersectionObserver' in window)) {
-    els.forEach(function (e) { e.classList.add('in'); });
-    return;
+
+  function setVisualState(st) {
+    if (stage) stage.setAttribute('data-state', st);
+    if (led) {
+      var c = colors[st] || '#FF7A1A';
+      led.style.setProperty('--state-dot', c);
+    }
+    if (stateBadge) stateBadge.textContent = labels[st] || 'LISTEN';
+    if (waveBars) waveBars.classList.toggle('active', st === 'listen');
   }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (en) {
-      if (en.isIntersecting) {
-        en.target.classList.add('in');
-        io.unobserve(en.target);
+
+  function runScenario(idx, immediateFinal) {
+    clearTimers();
+    curIdx = idx % scenarios.length;
+    var sc = scenarios[curIdx];
+    dots.forEach(function (d, i) { if (d) d.classList.toggle('active', i === curIdx); });
+    if (textUser) textUser.textContent = sc.user;
+    if (textReply) textReply.textContent = sc.reply;
+
+    if (reduced || immediateFinal) {
+      setVisualState('sent');
+      if (msgUser) msgUser.classList.remove('is-dim');
+      if (msgReply) msgReply.classList.remove('is-dim');
+      if (replyTag) replyTag.textContent = 'DONE';
+      if (!reduced) {
+        timers.push(setTimeout(function () { runScenario((curIdx + 1) % scenarios.length, false); }, 3600));
       }
-    });
-  }, { threshold: 0.01, rootMargin: '60px 0px' });
-  els.forEach(function (e) { io.observe(e); });
-  window.addEventListener('scroll', revealVisible, { passive: true });
-  window.addEventListener('hashchange', revealVisible);
-  revealVisible();
+      return;
+    }
+
+    setVisualState('listen');
+    if (msgUser) msgUser.classList.remove('is-dim');
+    if (msgReply) msgReply.classList.add('is-dim');
+    if (replyTag) replyTag.textContent = 'WAIT';
+
+    timers.push(setTimeout(function () {
+      setVisualState('think');
+      if (replyTag) replyTag.textContent = 'ROUTING';
+    }, 1500));
+
+    timers.push(setTimeout(function () {
+      setVisualState('sent');
+      if (msgReply) msgReply.classList.remove('is-dim');
+      if (replyTag) replyTag.textContent = 'DONE';
+    }, 2600));
+
+    timers.push(setTimeout(function () {
+      runScenario((curIdx + 1) % scenarios.length, false);
+    }, 6200));
+  }
+
+  window.pickScenario = function (idx) {
+    runScenario(idx, false);
+  };
+
+  runScenario(0, reduced);
 })();
 </script>
 </body>
