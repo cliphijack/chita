@@ -5,7 +5,7 @@
 
 ## Design & Content Summary
 - Matched `ssocool-mvp` design tokens (`--paper`, `--ink`, `--accent`, `--dim`, `--card`, `--bw: 2px`, `--off: 5px`, `Pretendard Variable`) and `ssocool_mood` (`default` / `dawn` / `vivid`) theme toggle in a compact sticky header.
-- Included all required sections: Hero (`공개 배포 준비중`), 3-Step Setup Cards (`STEP 1` Tailscale + BYOK `:8798` placeholder + checklist, `STEP 2` Android APK `준비중` + 3 required permissions checklist, `STEP 3` optional `https://github.com/HyunSeob/droidpod` + protected-app warning), 3-line real-world feature summary (auto tempo calibration, Bluetooth/screen-off power saving, noise filtering + `keyterms`), Coupang Partners gear slots with required disclosure banner, 3-item FAQ (`비용`, `음성 데이터 경로`, `안드로이드 전용`), and `@ssocool` footer CTA.
+- Included all required sections: Hero (`공개 배포 준비중`), 3-Step Setup Cards (`STEP 1` Tailscale + BYOK `:8798` placeholder + checklist, `STEP 2` Android APK `준비중` + 3 required permissions checklist, `STEP 3` optional `https://github.com/HyunSeob/droidpod` + protected-app warning), 3-line real-world feature summary (auto tempo calibration, Bluetooth/screen-off power saving, noise filtering + `keyterms`), Coupang Partners gear slots with required disclosure banner, 3-item FAQ (`비용`, `음성 데이터 경로`, `안드로이드 전용`), and `@ssocoolapp` footer CTA.
 
 ## Verification Results
 - **Visual & Layout Check (Playwright Chromium):**
@@ -16,5 +16,5 @@
   - Checked `site_draft/chita.html` for private IPs, usernames, keys, and local paths — **0 hits**.
 
 ## Live Mismatch & Pending Placeholders
-- **YouTube Handle Mismatch:** Live `ssocool-mvp` currently links to `@ssocoolapp`, whereas this draft links to `https://www.youtube.com/@ssocool` per task instructions (live `ssocool-mvp` was left untouched).
+- **YouTube Handle Mismatch:** Live `ssocool-mvp` currently links to `@ssocoolapp`, whereas this draft links to `https://www.youtube.com/@ssocoolapp` per task instructions (live `ssocool-mvp` was left untouched).
 - **Pending Placeholders:** Public APK download URL (`STEP 2`), Coupang Partners affiliate URLs (`브리츠 BZ-QR3` / 차량용 거치대 / 미니 PC), and update notification CTA link are marked as `준비중`.

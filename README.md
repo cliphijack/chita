@@ -30,7 +30,7 @@ chita/
    - Accepts audio only from Tailscale (`100.64.0.0/10`) and loopback (`127.0.0.1` / `::1`).
    - Runs optional `ffmpeg` noise filtering, `smart-turn-v3.2` incomplete-turn holding & merging, daily + 7-day weekly weighted self-calibration (`VoiceAutoCalibrator`), ElevenLabs `scribe_v2` STT (with your own key), and local Ollama LLM cleanup/routing.
    - Optional always-on Android phone server setup link: [DroidPod](https://github.com/HyunSeob/droidpod).
-   - Creator YouTube channel: [@ssocool](https://www.youtube.com/@ssocool).
+   - Creator YouTube channel: [@ssocoolapp](https://www.youtube.com/@ssocoolapp).
 
 ## Quick Setup (BYOK + Own Tailscale IP)
 
