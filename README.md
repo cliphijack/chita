@@ -41,7 +41,7 @@ chita/
    Edit `.env` (gitignored) and set:
    - `ELEVENLABS_API_KEY` (your ElevenLabs key for Scribe v2)
    - `CHITA_MYAI_URL` (e.g. `http://127.0.0.1:11434/api/chat` or your GPU PC's Tailscale Ollama URL)
-   - `CHITA_ORCA_BOT` / `CHITA_ORCA_SERVER` (if forwarding to Orca)
+   - `CHITA_ORCA_BOT` / `CHITA_ORCA_SERVER` (required core Orca runtime bot & server target)
 2. **Prepare Vocabulary (`shared/glossary.json`):**
    ```powershell
    copy shared\glossary.example.json shared\glossary.json

@@ -265,17 +265,17 @@ details.faq .faq-a {
       <h2 style="margin:0">치타 세팅 3단계</h2>
       <span class="stamp done">BYOK</span>
     </div>
-    <p class="dim" style="margin-top:4px">내 목소리와 API 키는 내 장비 안에서만 돕니다.</p>
+    <p class="dim" style="margin-top:4px">개발자 서버를 거치지 않고, 내 PC의 <b>Orca</b>와 내가 설정한 키의 STT API(예: ElevenLabs Scribe v2)로만 음성을 전송합니다.</p>
 
     <!-- STEP 1 -->
     <article class="card rise">
       <div class="step-head">
         <span class="step-tag">STEP 1</span>
-        <span class="chip">내 PC / 홈 서버</span>
+        <span class="chip">내 PC / Orca 필수</span>
       </div>
-      <div class="step-title">Tailscale + 본인 AI 키(BYOK)로 브릿지 켜기</div>
+      <div class="step-title">Tailscale + Orca + 본인 AI 키(BYOK)로 브릿지 켜기</div>
       <p class="step-desc">
-        치타는 개발자 서버를 거치지 않습니다. 내 PC와 폰에 <b>Tailscale</b>을 깔아 둘만의 사설 터널을 만들고, 내가 가진 AI·음성인식 API 키(BYOK)를 PC 브릿지 서버(<code>:8798</code>)에 넣어 두면 끝입니다.
+        치타는 개발자 서버를 거치지 않고 내 PC의 <b>Orca</b> 위에서 동작합니다. 내 PC와 폰을 <b>Tailscale</b>로 묶은 뒤, PC에서 <b>Orca</b>를 실행하고 내가 가진 STT API 키(BYOK, 예: ElevenLabs Scribe v2)를 브릿지 서버(<code>:8798</code>)에 설정하면 끝입니다.
       </p>
 
       <div class="code-box">
@@ -287,8 +287,8 @@ details.faq .faq-a {
       </div>
 
       <ul class="checklist" aria-label="STEP 1 준비 체크리스트">
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>내 PC에 Tailscale 설치 및 로그인 완료</span></label></li>
-        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>본인 음성인식·AI API 키(BYOK) 환경변수 설정 완료</span></label></li>
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>내 PC에 Tailscale 및 핵심 런타임 <b>Orca</b> 설치·실행 완료</span></label></li>
+        <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>본인 STT·AI API 키(BYOK, 예: ElevenLabs Scribe v2) 환경변수 설정 완료</span></label></li>
         <li><label><input type="checkbox" onchange="toggleCheck(this)"><span>치타 브릿지 서버 실행 (포트 <code>8798</code> 대기 확인)</span></label></li>
       </ul>
     </article>
